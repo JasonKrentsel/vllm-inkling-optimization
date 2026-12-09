@@ -1,0 +1,143 @@
+{
+  "schema_version": 1,
+  "upstream_vllm_commit": "4cc0dd4cb95e7cbe783e2532778520cfda95b914",
+  "environment": {
+    "VLLM_CUTLASS_SRC_DIR": "cutlass",
+    "TRITON_KERNELS_SRC_DIR": "triton/python/triton_kernels/triton_kernels",
+    "VLLM_FLASH_ATTN_SRC_DIR": "flash-attention",
+    "TML_FA4_SRC_DIR": "tml-fa4",
+    "FLASH_MLA_SRC_DIR": "flashmla",
+    "FLASH_KDA_SRC_DIR": "flashkda",
+    "DEEPSELECT_SRC_DIR": "deepselect",
+    "FMHA_SM100_SRC_DIR": "msa",
+    "DEEPGEMM_SRC_DIR": "deepgemm"
+  },
+  "artifacts": [
+    {
+      "repository": "https://github.com/NVIDIA/cutlass",
+      "revision": "cb4247394dd82148787aed73e5dc7cef33cbf862",
+      "destination": "cutlass",
+      "filename": "nvidia-cutlass-cb4247394dd82148787aed73e5dc7cef33cbf862.tar.gz",
+      "url": "https://codeload.github.com/NVIDIA/cutlass/tar.gz/cb4247394dd82148787aed73e5dc7cef33cbf862",
+      "sha256": "7a37329b43a47aaf9ef142be99baff3e71dbeea007b975891350cc0e50bc598b",
+      "size": 42506340
+    },
+    {
+      "repository": "https://github.com/triton-lang/triton",
+      "revision": "0add68262ab0a2e33b84524346cb27cbb2787356",
+      "destination": "triton",
+      "filename": "triton-lang-triton-0add68262ab0a2e33b84524346cb27cbb2787356.tar.gz",
+      "url": "https://codeload.github.com/triton-lang/triton/tar.gz/0add68262ab0a2e33b84524346cb27cbb2787356",
+      "sha256": "0b70c35c0133382c2f0b6d70173e37f4faf7dda2d1cf752e0c96bac46bfecedb",
+      "size": 6409758
+    },
+    {
+      "repository": "https://github.com/vllm-project/flash-attention",
+      "revision": "1b32c5caf71f5183248bdeda0855d4669b1d8744",
+      "destination": "flash-attention",
+      "filename": "vllm-project-flash-attention-1b32c5caf71f5183248bdeda0855d4669b1d8744.tar.gz",
+      "url": "https://codeload.github.com/vllm-project/flash-attention/tar.gz/1b32c5caf71f5183248bdeda0855d4669b1d8744",
+      "sha256": "1f65f57c1d4d115df7a1ac654dca0a7b07070758d21b579704fc5a8a419d5210",
+      "size": 14807567
+    },
+    {
+      "repository": "https://github.com/NVIDIA/cutlass",
+      "revision": "62750a2b75c802660e4894434dc55e839f322277",
+      "destination": "flash-attention/csrc/cutlass",
+      "filename": "nvidia-cutlass-62750a2b75c802660e4894434dc55e839f322277.tar.gz",
+      "url": "https://codeload.github.com/NVIDIA/cutlass/tar.gz/62750a2b75c802660e4894434dc55e839f322277",
+      "sha256": "78816d6c6d97793b5b59ef2a702174cb85b78dfcefc8fe2489964de2e42f17d2",
+      "size": 31379102
+    },
+    {
+      "repository": "https://github.com/vllm-project/tml-fa4",
+      "revision": "2133206ae50288d266dd2b82edfc7cf0cca01006",
+      "destination": "tml-fa4",
+      "filename": "vllm-project-tml-fa4-2133206ae50288d266dd2b82edfc7cf0cca01006.tar.gz",
+      "url": "https://codeload.github.com/vllm-project/tml-fa4/tar.gz/2133206ae50288d266dd2b82edfc7cf0cca01006",
+      "sha256": "48f2b694d6c3203c5cec438ed9fa6c083a617e813c8225f22ed06fca6259ed51",
+      "size": 247581
+    },
+    {
+      "repository": "https://github.com/vllm-project/FlashMLA",
+      "revision": "b18ed7442d7da2fdc38eac11436e28acc04cb1e6",
+      "destination": "flashmla",
+      "filename": "vllm-project-flashmla-b18ed7442d7da2fdc38eac11436e28acc04cb1e6.tar.gz",
+      "url": "https://codeload.github.com/vllm-project/FlashMLA/tar.gz/b18ed7442d7da2fdc38eac11436e28acc04cb1e6",
+      "sha256": "d719bad2b032c70480a74e70fc6fe84628575a8a32024368eaecadfa08a2db6c",
+      "size": 455251
+    },
+    {
+      "repository": "https://github.com/vllm-project/FlashKDA",
+      "revision": "a32181e2efebb75d500912a53a98b8b2a6866e03",
+      "destination": "flashkda",
+      "filename": "vllm-project-flashkda-a32181e2efebb75d500912a53a98b8b2a6866e03.tar.gz",
+      "url": "https://codeload.github.com/vllm-project/FlashKDA/tar.gz/a32181e2efebb75d500912a53a98b8b2a6866e03",
+      "sha256": "57b7f3c52d948be5fa8da193c7106105ad3a8c3dedbf4e835335bbf94318dfb4",
+      "size": 2497743
+    },
+    {
+      "repository": "https://github.com/NVIDIA/cutlass",
+      "revision": "5c149f52a436782210263fb2f19b354443a61c6a",
+      "destination": "flashkda/cutlass",
+      "filename": "nvidia-cutlass-5c149f52a436782210263fb2f19b354443a61c6a.tar.gz",
+      "url": "https://codeload.github.com/NVIDIA/cutlass/tar.gz/5c149f52a436782210263fb2f19b354443a61c6a",
+      "sha256": "fbf35b9d16a3c2c7384a4a044a5407d1dea334d74b3152357c1fa246bc07c6dc",
+      "size": 33875888
+    },
+    {
+      "repository": "https://github.com/vllm-project/DeepSelect",
+      "revision": "d96d33afe1fab0d6066da49cdc91e64c2bee65ea",
+      "destination": "deepselect",
+      "filename": "vllm-project-deepselect-d96d33afe1fab0d6066da49cdc91e64c2bee65ea.tar.gz",
+      "url": "https://codeload.github.com/vllm-project/DeepSelect/tar.gz/d96d33afe1fab0d6066da49cdc91e64c2bee65ea",
+      "sha256": "88b9c40522bc361417c77e22447b406dffef27e1230f495279a30734c05ef6a4",
+      "size": 175029
+    },
+    {
+      "repository": "https://github.com/vllm-project/MSA",
+      "revision": "14437868b453b3efc858878e24754cb5523e7d69",
+      "destination": "msa",
+      "filename": "vllm-project-msa-14437868b453b3efc858878e24754cb5523e7d69.tar.gz",
+      "url": "https://codeload.github.com/vllm-project/MSA/tar.gz/14437868b453b3efc858878e24754cb5523e7d69",
+      "sha256": "3eae7956c587aa548e33bcd9d18d5ec3379b13d76837fe9cf4ab92129448da0e",
+      "size": 4980550
+    },
+    {
+      "repository": "https://github.com/NVIDIA/cutlass",
+      "revision": "098de2a652cf8f00fd70b2df54051c7eccbb855a",
+      "destination": "msa/python/fmha_sm100/cutlass",
+      "filename": "nvidia-cutlass-098de2a652cf8f00fd70b2df54051c7eccbb855a.tar.gz",
+      "url": "https://codeload.github.com/NVIDIA/cutlass/tar.gz/098de2a652cf8f00fd70b2df54051c7eccbb855a",
+      "sha256": "a8a1b952c7f6179bc8076f20d45859f18bd81f21f3d22b6766d7f3f0cceb5d54",
+      "size": 43731079
+    },
+    {
+      "repository": "https://github.com/vllm-project/DeepGEMM",
+      "revision": "44cba7d28066182852005c59052f035ebc18e211",
+      "destination": "deepgemm",
+      "filename": "vllm-project-deepgemm-44cba7d28066182852005c59052f035ebc18e211.tar.gz",
+      "url": "https://codeload.github.com/vllm-project/DeepGEMM/tar.gz/44cba7d28066182852005c59052f035ebc18e211",
+      "sha256": "1e2c9444d40e6f65f83ebeccdb9763a64825605c2e57ee0e115ac0cb87b2728a",
+      "size": 602785
+    },
+    {
+      "repository": "https://github.com/NVIDIA/cutlass",
+      "revision": "f3fde58372d33e9a5650ba7b80fc48b3b49d40c8",
+      "destination": "deepgemm/third-party/cutlass",
+      "filename": "nvidia-cutlass-f3fde58372d33e9a5650ba7b80fc48b3b49d40c8.tar.gz",
+      "url": "https://codeload.github.com/NVIDIA/cutlass/tar.gz/f3fde58372d33e9a5650ba7b80fc48b3b49d40c8",
+      "sha256": "2e5890306557bd87136e1d6914e4ee42536050b9116433848175520fd15991f2",
+      "size": 33354210
+    },
+    {
+      "repository": "https://github.com/deepseek-ai/DeepJIT",
+      "revision": "3732a3b9a0a2e5126396908a362ba5abdf043b2f",
+      "destination": "deepgemm/third-party/deep_jit",
+      "filename": "deepseek-ai-deepjit-3732a3b9a0a2e5126396908a362ba5abdf043b2f.tar.gz",
+      "url": "https://codeload.github.com/deepseek-ai/DeepJIT/tar.gz/3732a3b9a0a2e5126396908a362ba5abdf043b2f",
+      "sha256": "436ebe903967adbebd6f60697b3ac36b991727d667c845cd83376f62138fe41e",
+      "size": 96234
+    }
+  ]
+}

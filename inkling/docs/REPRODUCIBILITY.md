@@ -1,0 +1,26 @@
+# Inkling build and artifact preservation
+
+The source base is vLLM v0.35.0 at [`4cc0dd4cb95e7cbe783e2532778520cfda95b914`](https://github.com/vllm-project/vllm/commit/4cc0dd4cb95e7cbe783e2532778520cfda95b914). The Dockerfile targets Linux AMD64 and compiles from the local vLLM tree for SM120. The pinned base supplies CUDA, the compiler, the OS packages, and the Python runtime dependencies. The runtime stage removes the base image's vLLM package and installs the wheel built from this checkout. Rust frontend compilation is optional and serves no role in the Python OpenAI endpoint.
+
+The [artifact manifest](../reproducibility/artifact-manifest.json) links exact Python build wheels, CUDA source archives, and both model snapshots. The build uses archive paths for CMake dependencies and executes compilation with networking disabled. Shell access to a registry is needed to retrieve the base image unless it is already present in an accessible archive or registry.
+
+## Preserve dependencies under your control
+
+1. Copy the AMD64 base image digest to a private registry or an OCI archive with a digest-preserving OCI tool. Store the image together with its manifest and layers. Verify the copied manifest digest against the manifest before using it.
+2. Download the hash-verified source archives, wheels, and model files to a local archive or object store you control.
+
+   ```sh
+   python inkling/scripts/fetch_build_sources.py --cache inkling-build-archives/sources
+   python inkling/scripts/build_wheelhouse.py --lock inkling/reproducibility/build-wheel-lock.txt --cache inkling-build-archives/wheels
+   python inkling/scripts/model_artifacts.py fetch --root /path/to/model-archive --role all
+   ```
+
+3. Preserve the fork and release results with the artifacts. Keep the Git SHA and output image manifest for each verified build. Saving model data requires roughly 21 GB. Synthetic workload fixtures live with the benchmark scripts.
+4. Restore archived wheels and sources into the same Compose build-context directories and set `INKLING_OFFLINE_BUILD=1`. Restore the base manifest and layers to your registry. Set `INKLING_BASE_IMAGE` to its digest reference if using a different registry. A fully disconnected build also needs the base image in a registry reachable by the local builder. Retain the original manifest digest or verify the archived image before assigning a local transport tag.
+5. Mount the archived model directory as `INKLING_MODEL_STORAGE` and set `INKLING_OFFLINE=1` for local-only startup. The launcher verifies model bytes before starting the server. Direct path overrides are useful for experiments. Use verified manifest paths for reproducible deployments.
+
+The pins provide integrity. Long-term availability requires preserving the bytes. The registry, wheel index, and model host remain external inputs until the archive is made. The output wheel hash records a specific build and can be compared across rebuilds. GPU drivers are host inputs and may affect inference results.
+
+## Update upstream deliberately
+
+Keep prior verified tags. Fetch upstream explicitly and integrate onto a new branch. Reaudit CMake downloads and the dependency and model manifests before building. Run the endpoint regression suite and benchmark the resulting image on the RTX PRO 6000. Move the default branch only after the clean-clone build and validation pass.

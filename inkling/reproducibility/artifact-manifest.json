@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "upstream_vllm": "4cc0dd4cb95e7cbe783e2532778520cfda95b914",
+  "platform": "linux/amd64",
+  "cuda_target": "12.0",
+  "base_image": {
+    "reference": "docker.io/vllm/vllm-openai:v0.35.0@sha256:2bc6605febd23ee04e059289f098f85346c403fb43c674df16279ed1aeb7d9ff",
+    "bundled_dependencies": {
+      "cuda_compiler": "13.2.86",
+      "python": "3.14",
+      "torch": "2.14.0+cu132",
+      "triton": "3.8.0",
+      "flashinfer_python": "0.7.6.post1",
+      "transformers": "5.25.1",
+      "tokenizers": "0.23.3"
+    },
+    "archive_method": "Preserve the selected manifest and all layers in an OCI archive or immutable registry."
+  },
+  "input_manifests": {
+    "additional_build_wheels": "build-wheel-lock.txt",
+    "cuda_source_archives": "build-source-manifest.json",
+    "model_configuration_and_weights": "model-manifest.json"
+  }
+}

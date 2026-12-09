@@ -1,0 +1,65 @@
+services:
+  vllm:
+    image: inkling-vllm:local
+    platform: linux/amd64
+    build:
+      context: .
+      dockerfile: Dockerfile.inkling
+      args:
+        INKLING_BASE_IMAGE: ${INKLING_BASE_IMAGE:-vllm/vllm-openai:v0.35.0@sha256:2bc6605febd23ee04e059289f098f85346c403fb43c674df16279ed1aeb7d9ff}
+        INKLING_BUILD_JOBS: ${INKLING_BUILD_JOBS:-8}
+        INKLING_OFFLINE_BUILD: ${INKLING_OFFLINE_BUILD:-0}
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 45s
+    shm_size: 16g
+    ports:
+      - "${INKLING_BIND_ADDRESS:-127.0.0.1}:${INKLING_PORT:-8000}:8000"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["${INKLING_GPU_ID:-0}"]
+              capabilities: [gpu]
+    environment:
+      HF_HOME: /cache/huggingface
+      VLLM_CACHE_ROOT: /cache/kernels/vllm
+      TRITON_CACHE_DIR: /cache/kernels/triton
+      TORCHINDUCTOR_CACHE_DIR: /cache/kernels/torchinductor
+      FLASHINFER_WORKSPACE_BASE: /cache/kernels/flashinfer
+      VLLM_API_KEY: ${VLLM_API_KEY:-}
+      VLLM_WSL2_ENABLE_PIN_MEMORY: "${VLLM_WSL2_ENABLE_PIN_MEMORY:-1}"
+      INKLING_BIND_ADDRESS: ${INKLING_BIND_ADDRESS:-127.0.0.1}
+      INKLING_MODEL_ROOT: /models
+      INKLING_TARGET_PATH: ${INKLING_TARGET_PATH:-}
+      INKLING_DRAFT_PATH: ${INKLING_DRAFT_PATH:-}
+      INKLING_OFFLINE: ${INKLING_OFFLINE:-0}
+      INKLING_SERVED_MODEL: ${INKLING_SERVED_MODEL:-inkling}
+      INKLING_MAX_CONTEXT: ${INKLING_MAX_CONTEXT:-262144}
+      INKLING_MAX_SEQS: ${INKLING_MAX_SEQS:-16}
+      INKLING_BATCH_TOKENS: ${INKLING_BATCH_TOKENS:-8192}
+      INKLING_GPU_UTILIZATION: ${INKLING_GPU_UTILIZATION:-0.85}
+      INKLING_KV_DTYPE: ${INKLING_KV_DTYPE:-bfloat16}
+      INKLING_ATTENTION_BACKEND: ${INKLING_ATTENTION_BACKEND:-}
+      INKLING_DRAFT_ATTENTION_BACKEND: ${INKLING_DRAFT_ATTENTION_BACKEND:-}
+      INKLING_SPEC_METHOD: ${INKLING_SPEC_METHOD:-dspark}
+      INKLING_SPEC_TOKENS: ${INKLING_SPEC_TOKENS:-7}
+      INKLING_DRAFT_SAMPLING: ${INKLING_DRAFT_SAMPLING:-probabilistic}
+      INKLING_PREFIX_CACHING: ${INKLING_PREFIX_CACHING:-1}
+      INKLING_ASYNC_SCHEDULING: ${INKLING_ASYNC_SCHEDULING:-auto}
+    volumes:
+      - ${INKLING_MODEL_STORAGE:-models}:/models
+      - huggingface:/cache/huggingface
+      - kernel-cache:/cache/kernels
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5).close()"]
+      interval: 30s
+      timeout: 8s
+      start_period: 20m
+      retries: 4
+
+volumes:
+  models:
+  huggingface:
+  kernel-cache:

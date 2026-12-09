@@ -1,4 +1,22 @@
 <!-- markdownlint-disable MD001 MD041 -->
+
+## Inkling 2 Mini on RTX PRO 6000 Blackwell
+
+This fork serves the pinned Thinking Machines Inkling 2 Mini checkpoint on one
+96 GB NVIDIA RTX PRO 6000. The source build targets SM120. The profiles and
+release status are documented in [the Inkling deployment guide](inkling/docs/DEPLOYMENT.md).
+
+```sh
+git clone --branch inkling-rtx6000 https://github.com/JasonKrentsel/vllm-inkling-optimization.git
+cd vllm-inkling-optimization
+docker compose up -d --build
+```
+
+See [reproducibility and archival instructions](inkling/docs/REPRODUCIBILITY.md),
+[benchmarks and regression checks](inkling/benchmarks/README.md), and
+[model source attribution](inkling/reproducibility/third-party-sources.md).
+
+---
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/vllm-project/vllm/main/docs/assets/logos/vllm-logo-text-dark.png">

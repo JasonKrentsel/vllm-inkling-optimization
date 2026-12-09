@@ -1,0 +1,32 @@
+# Inkling 2 Mini endpoint benchmarks
+
+Run on an isolated, ready vLLM endpoint using Python 3.10 or newer. The scripts use the standard library and require access to `/metrics`. Set `INKLING_API_KEY` if endpoint authentication is enabled. When collecting GPU telemetry, run the client on the serving host and pass `--local-gpu-telemetry`.
+
+```sh
+python inkling/benchmarks/run_benchmarks.py --label dspark-7-bf16 \
+  --run-id dspark-7-bf16-screen-1 --output results/dspark-7-bf16-screen.jsonl \
+  --prompt-lengths 1024 16384 65536 --concurrency 1 8 16 --local-gpu-telemetry
+```
+
+Record the server commit, image digest, model and drafter revisions, complete launcher arguments, and GPU inventory alongside each file. Use the same prompts, sampling settings, and arrival schedules when changing server configurations. The default screen repeats each combination three times after warmup. It builds exact input lengths from the serving tokenizer and sends pretokenized requests with 512 output tokens. The synthetic prompts use document analysis, reasoning, and coding instructions. Speculative decoding uses ordinary nonzero-temperature sampling. Quality and multimodal checks use a separate suite.
+
+When describing a 262,144-token request, reserve generation headroom with `--length-includes-output`. A run with `--prompt-lengths 262144 --output-tokens 512 --length-includes-output` sends 261,632 input tokens. The `--mixed` option selects representative arrival patterns. Use different `--run-id` values for uncached and cached runs. `--cache cached` primes each isolated prefix. Large priming sets can evict earlier prefixes. Confirm cache-hit deltas before treating a case as fully cached.
+
+```sh
+python inkling/benchmarks/run_benchmarks.py --label dspark-7-bf16 \
+  --run-id dspark-7-bf16-mixed-1 --output results/dspark-7-bf16-mixed.jsonl \
+  --length-includes-output --mixed 256k-plus-short 128k-plus-32k agents-8 decode-burst
+
+python inkling/benchmarks/smoke.py --expect-speculation --output results/dspark-vision.json
+
+python inkling/benchmarks/quality.py --context-limits 262144 524288 \
+  --output results/dspark-quality.jsonl
+```
+
+Run the same smoke command with `--expect-speculation` for DFlash2. Run it without that flag against the baseline. The smoke test uses generated images whose answers change when image order changes. The longer isolated image response must move draft-token counters when speculation is expected. Adjust `--filler-paragraphs` and use reported prompt usage to validate image requests at larger context lengths.
+
+The text quality checks preserve their exact samples in source. The long-context check uses the chat tokenizer to approach each requested context limit with output room and distributes retrieval clues and distractors through the prompt. Only request context sizes configured on this server. The short fixtures and synthetic document cover regressions and do not measure general model quality.
+
+Each benchmark result contains raw stream-event times and token counts, API usage, the test request schedule, Prometheus counter deltas, and best-effort GPU samples. End-to-end throughput divides successful token counts by workload wall time. Decode-window throughput excludes tokens delivered in each first stream event. The inter-token estimate divides chunk gaps by the number of tokens in each arriving chunk. A speculative server can deliver several tokens in one chunk. Keep raw event gaps next to the estimate when reporting latency. `prefill_tokens_per_s_sum_of_request_times` uses engine histogram sums and describes aggregate work divided by summed per-request times. For multi-request workloads those times can overlap. Use end-to-end input throughput for wall-clock throughput.
+
+GPU memory, power, and utilization peaks are sampled. Request overlap shows simultaneous client-visible decode streams, and the server's cache utilization and preemption deltas are captured separately. Confirm the configured GPU cache capacity and any CPU offloading from startup logs before classifying a workload as GPU-resident. The benchmark cannot recover kernel timings, image encoder timing, or live cache capacity from client timing alone.

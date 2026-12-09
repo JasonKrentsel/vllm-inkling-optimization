@@ -1,0 +1,112 @@
+# Deploy Inkling 2 Mini
+
+The `inkling-rtx6000` branch is a development candidate. Verify status in the
+benchmark report before selecting a production profile.
+
+Use a Linux AMD64 host, Docker Engine with the Compose v2 plugin and BuildKit,
+and the NVIDIA Container Toolkit configured for Docker. Use a CUDA 13.2
+compatible NVIDIA driver. The RunPod test host uses driver `595.112.07`.
+The build needs enough disk for the base image, engine compilation, checkpoints,
+and caches, and several CPU cores. Reduce `INKLING_BUILD_JOBS` on memory-limited hosts.
+
+```sh
+docker compose up -d --build
+docker compose logs -f vllm
+curl -fsS http://localhost:8000/health
+```
+
+The service listens at `http://localhost:8000/v1` with served model name
+`inkling`. By default Compose publishes only on IPv4 loopback. For network
+clients set `INKLING_BIND_ADDRESS` and `VLLM_API_KEY` in an untracked environment
+file and put TLS at your trusted proxy.
+
+## Switch profiles
+
+```sh
+docker compose --env-file inkling/configs/low-latency.env up -d
+docker compose --env-file inkling/configs/high-throughput.env up -d
+docker compose --env-file inkling/configs/long-context.env up -d
+docker compose --env-file inkling/configs/dspark.env up -d
+docker compose --env-file inkling/configs/dflash2.env up -d
+```
+
+The balanced candidate uses BF16 KV, DSpark with seven draft positions and
+probabilistic sampling, and a total context ceiling of 262,144 tokens.
+Generation counts toward that ceiling. Compose keeps models, the Hugging Face
+cache, and compilation artifacts in named volumes. DFlash2 downloads its
+separately pinned draft on first use. See [.env.example](../../.env.example) for
+operator overrides. Use `INKLING_SPEC_METHOD=none` for a no-speculation control.
+
+## Verify the endpoint
+
+```sh
+# Omit --expect-speculation for the no-speculation control.
+python inkling/benchmarks/smoke.py --expect-speculation --output smoke.json
+
+# Streaming, including reasoning deltas when the model emits them.
+curl -sSN http://localhost:8000/v1/chat/completions \
+  -H 'Content-Type: application/json' \
+  -d '{"model":"inkling","stream":true,"messages":[{"role":"user","content":"Why do eclipses occur?"}]}'
+```
+
+Use an authorization header when the server has an API key. The Python example
+below uses the standard library and expects the local model endpoint.
+
+```python
+import base64
+import json
+import os
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+url = "http://localhost:8000/v1/chat/completions"
+headers = {"Content-Type": "application/json"}
+if key := os.environ.get("VLLM_API_KEY"):
+    headers["Authorization"] = f"Bearer {key}"
+
+
+def call(content, **options):
+    payload = {
+        "model": "inkling",
+        "messages": [{"role": "user", "content": content}],
+        **options,
+    }
+    request = urllib.request.Request(
+        url, json.dumps(payload).encode(), headers, method="POST"
+    )
+    with urllib.request.urlopen(request, timeout=300) as response:
+        return json.load(response)["choices"][0]["message"]
+
+
+print(call("Write one sentence about Saturn."))
+
+# Point this at one of your PNGs to exercise native vision.
+image = base64.b64encode(Path("sample.png").read_bytes()).decode()
+print(call([
+    {"type": "text", "text": "Describe this image."},
+    {"type": "image_url", "image_url": {"url": f"data:image/png;base64,{image}"}},
+]))
+
+tool = {"type": "function", "function": {
+    "name": "weather", "description": "Get city weather.",
+    "parameters": {"type": "object", "properties": {"city": {"type": "string"}},
+                   "required": ["city"]},
+}}
+print(call("Use the weather tool for Seattle.", tools=[tool], tool_choice="auto"))
+
+schema = {
+    "type": "object",
+    "properties": {"answer": {"type": "integer"}},
+    "required": ["answer"],
+    "additionalProperties": False,
+}
+print(call("What is 6 times 7?", response_format={"type": "json_schema",
+    "json_schema": {"name": "answer", "schema": schema, "strict": True}}))
+
+with ThreadPoolExecutor(max_workers=4) as pool:
+    print(list(pool.map(call, ["Explain rain.", "Describe fog.", "What is dew?"])))
+```
+
+The smoke test checks tool calls, structured outputs, reasoning, image-grounded
+responses, image order, concurrency, and nonzero draft counters.

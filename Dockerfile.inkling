@@ -1,0 +1,49 @@
+ARG INKLING_BASE_IMAGE=vllm/vllm-openai:v0.35.0@sha256:2bc6605febd23ee04e059289f098f85346c403fb43c674df16279ed1aeb7d9ff
+FROM ${INKLING_BASE_IMAGE} AS artifacts
+ARG INKLING_OFFLINE_BUILD=0
+COPY inkling/scripts/build_wheelhouse.py inkling/scripts/fetch_build_sources.py /build-inputs/inkling/scripts/
+COPY inkling/reproducibility/ /build-inputs/inkling/reproducibility/
+COPY inkling-build-archives/ /archives/
+WORKDIR /build-inputs
+RUN set -eu; \
+    if [ "$INKLING_OFFLINE_BUILD" = 1 ]; then offline=--offline; else offline=; fi; \
+    python3 inkling/scripts/build_wheelhouse.py --lock inkling/reproducibility/build-wheel-lock.txt --cache /archives/wheels $offline; \
+    python3 inkling/scripts/fetch_build_sources.py --destination /opt/inkling-sources --cache /archives/sources $offline
+
+FROM ${INKLING_BASE_IMAGE} AS build
+ARG INKLING_BUILD_JOBS=8
+ENV TORCH_CUDA_ARCH_LIST=12.0 \
+    CUDA_HOME=/usr/local/cuda \
+    NVCC_THREADS=2 \
+    VLLM_VERSION_OVERRIDE=0.35.0+inkling.sm120 \
+    CMAKE_ARGS="-DFETCHCONTENT_FULLY_DISCONNECTED=ON"
+COPY --from=artifacts /opt/inkling-sources /opt/inkling-sources
+COPY --from=artifacts /archives/wheels /archives/wheels
+RUN --network=none uv pip install --system --no-deps --require-hashes --offline -r /archives/wheels/local-requirements.txt
+WORKDIR /src
+COPY CMakeLists.txt MANIFEST.in pyproject.toml setup.py README.md LICENSE ./
+COPY cmake/ ./cmake/
+COPY csrc/ ./csrc/
+COPY requirements/ ./requirements/
+COPY rust/ ./rust/
+COPY tools/ ./tools/
+COPY vllm/ ./vllm/
+RUN --network=none set -eu; \
+    . /opt/inkling-sources/build-sources.env; \
+    export CMAKE_ARGS="$CMAKE_ARGS -DFETCHCONTENT_SOURCE_DIR_VLLM-FLASH-ATTN:PATH=$VLLM_FLASH_ATTN_SRC_DIR"; \
+    unset VLLM_FLASH_ATTN_SRC_DIR; \
+    export MAX_JOBS="$INKLING_BUILD_JOBS"; \
+    uv build --wheel --no-build-isolation --offline --python /usr/bin/python3 --out-dir /built; \
+    cd /built; sha256sum *.whl > wheel.sha256
+
+FROM ${INKLING_BASE_IMAGE} AS runtime
+WORKDIR /opt/inkling
+COPY --from=build /built /built
+COPY --from=artifacts /opt/inkling-sources/licenses/ /opt/inkling/source-licenses/
+RUN --network=none cd /built && sha256sum -c wheel.sha256 && \
+    uv pip uninstall --system vllm && \
+    uv pip install --system --no-deps --offline /built/*.whl && \
+    python3 -c "from importlib.metadata import version; assert version('vllm') == '0.35.0+inkling.sm120'" && \
+    cp wheel.sha256 /opt/inkling/ && rm -r /built
+COPY inkling/ ./inkling/
+ENTRYPOINT ["python3", "/opt/inkling/inkling/scripts/launch.py"]
