@@ -47,7 +47,7 @@ COPY --from=artifacts /opt/inkling-sources/licenses/ /opt/inkling/source-license
 RUN --network=none cd /built && sha256sum -c wheel.sha256 && \
     uv pip uninstall --system vllm && \
     env -u UV_OVERRIDE UV_COMPILE_BYTECODE=0 uv --no-config pip install --system --no-deps --offline /built/*.whl && \
-    python3 -c "from importlib.metadata import version; import torch, vllm._C; assert version('vllm') == '0.35.0+inkling.sm120'" && \
+    python3 -c "from importlib.metadata import version; import torch, vllm._C_stable_libtorch; assert version('vllm') == '0.35.0+inkling.sm120'" && \
     cp wheel.sha256 /opt/inkling/ && rm -r /built
 COPY inkling/scripts/launch.py inkling/scripts/model_artifacts.py ./inkling/scripts/
 COPY inkling/reproducibility/model-manifest.json ./inkling/reproducibility/

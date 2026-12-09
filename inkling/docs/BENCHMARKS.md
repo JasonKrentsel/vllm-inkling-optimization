@@ -84,6 +84,43 @@ long-context quality fixture, it retrieved both clues correctly from
 261,084 input tokens and generated 313 tokens. One obscure-knowledge fixture
 exhausted its 1,024-token generation budget during reasoning.
 
+Greedy drafting with the same sampled target decoded 589.91 tok/s at 1K/c1
+and 470.39 tok/s at 16K/c1. Probabilistic drafting was faster at the longer
+single-stream input in this screen. The complete case-level comparison is
+in [summary.csv](../benchmarks/results/rtx6000-2026-12-09/summary.csv).
+
+## DFlash2 on SM120
+
+The stock v0.35.0 image initialized the pinned Inco AI draft and answered
+all 12 vision/API fixtures correctly. It accepted zero draft tokens in the
+1K text screen and the isolated image fixture. Median decode was 83.52
+tok/s at c1 and 362.52 tok/s at c8. This control shows why successful
+initialization and image answers alone are insufficient to validate DFlash2.
+
+The fork's changes use Inkling's loop visits 5, 23, 41, and final normalized
+visit 48, apply the target's input embedding normalization, and soft-cap
+selector logits after the correction. The first source comparison loaded
+those three fork modules in a separate copy of the v0.35.0 runtime with its
+compiled release kernels. The target used FlashAttention, and the sliding
+draft used Triton attention with BF16 KV. The engine reported 58.88 GiB for
+KV and a shared budget of 636,536 tokens at 0.85 GPU-memory utilization.
+
+| Prompt tokens | Requests | Patched k=7 decode tok/s | Median draft acceptance |
+| ---: | ---: | ---: | ---: |
+| 1,024 | 1 | 615.19 | 96.3% |
+| 1,024 | 8 | 2,106.92 | 92.6% |
+| 1,024 | 16 | 2,928.74 | 91.6% |
+| 16,384 | 1 | 594.31 | 94.9% |
+| 16,384 | 8 | 595.44 | 92.9% |
+| 16,384 | 16 | 612.52 | 89.6% |
+
+Patched DFlash2 passed all 12 multimodal and API checks. Its isolated image
+request matched the no-speculation answer and reasoning fields byte for
+byte, as did DSpark. DFlash2 accepted 459 of 1,729 draft tokens (26.5%),
+completing the 706-token response in 3.05 s. DSpark took 3.70 s and the stock
+DFlash2 control took 8.29 s for that fixture. These are single image runs.
+The fixed-output text results describe the synthetic screen only.
+
 ## External reference
 
 The [Hugging Face hillclimb](https://huggingface.co/blog/inkling-2-mini-inference-hillclimb)
