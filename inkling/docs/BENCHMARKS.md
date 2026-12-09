@@ -1,0 +1,64 @@
+# Inkling 2 Mini on RTX PRO 6000
+
+## Run identity
+
+- One NVIDIA RTX PRO 6000 Blackwell Server Edition in RunPod US-NE-1. The
+  device reported 97,887 MiB, a 600 W power limit, 2,430 MHz maximum graphics
+  clock, 12,481 MHz maximum memory clock, and PCIe 5.0 ×16 capability.
+- Driver `595.112.07`, CUDA host capability 13.2, CUDA compiler `13.2.86`.
+  AMD EPYC 9355 host. RunPod allocated 16 vCPUs and 251 GB RAM. The Linux CPU
+  quota was 13.6 cores for this container. See the saved host inventory for
+  the physical host configuration.
+- Stock vLLM v0.35.0 control image selected by AMD64 digest
+  `sha256:2bc6605febd23ee04e059289f098f85346c403fb43c674df16279ed1aeb7d9ff`.
+  The image reports build commit `e16080dbffc222034c85eb8cc0bcce00a2ef0463`.
+  The fork source starts at the release tag commit
+  `4cc0dd4cb95e7cbe783e2532778520cfda95b914`.
+- Official target revision `7a67ae2314b44ef05c87fd1d4d311c58aaeb18f6`.
+  The source snapshot uses NVFP4 and MXFP8 MoE weights and a BF16 vision encoder.
+  The [checkpoint audit](../reproducibility/checkpoint-precision.md) details
+  storage dtypes for each component.
+
+[Raw run files](../benchmarks/results/rtx6000-2026-12-09/) include stream timings,
+GPU samples, output usage, server metrics, and the exact model responses from
+the multimodal checks.
+
+## Stock control, BF16 KV, speculation disabled
+
+The server used 0.85 GPU-memory utilization, a 262,144 total token limit,
+16 maximum scheduled sequences and an 8,192-token prefill budget. It selected
+FlashAttention for target attention and kept vision enabled. The screen used
+512 generated tokens, temperature 0.7, top-p 0.95, one warmup and three
+independent measured batches for each case. Throughput is aggregate decode
+window throughput. The TTFT column is the median of the per-run p95 values.
+
+| Prompt tokens | Requests | Median output tok/s | Range | p95 TTFT | Completed |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 1,024 | 1 | 153.99 | 153.97–154.00 | 66 ms | 3 / 3 |
+| 1,024 | 8 | 668.64 | 644.24–669.08 | 8,569 ms | 24 / 24 |
+| 1,024 | 16 | 973.43 | 966.14–974.93 | 707 ms | 48 / 48 |
+| 16,384 | 1 | 148.76 | 148.73–148.78 | 735 ms | 3 / 3 |
+| 16,384 | 8 | 327.22 | 278.24–328.23 | 5,850 ms | 24 / 24 |
+| 16,384 | 16 | 380.85 | 315.99–381.34 | 11,712 ms | 48 / 48 |
+
+All 150 requests completed with zero observed scheduler preemptions. Some
+concurrent shapes had large TTFT outliers after warmup, so the observed
+end-to-end latency includes those stalls. The one-stream measured prefill
+rate was 17.1K tok/s at 1K and 22.9K tok/s at 16K by the server's prefill
+histogram. See the benchmark README for the metric definitions.
+
+The baseline passed the synthetic OCR, chart, multiple-image, order-swap,
+multiturn, vision-plus-text, image tool-call, image schema, and reasoning
+checks. The engine reported 60.46 GiB available for KV cache and a shared
+pool of 675,341 tokens. The reported 2.58× concurrency at 262,144 tokens is
+a startup capacity calculation. See workload measurements for sustained
+overlap.
+
+## External reference
+
+The [Hugging Face hillclimb](https://huggingface.co/blog/inkling-2-mini-inference-hillclimb)
+published RTX PRO 6000 single-stream decode at 157 tok/s without speculation
+and 190.6 tok/s with DSpark k=7 and probabilistic sampling. Its eight-user
+aggregate was 638 and 716 tok/s, respectively. Those measurements use the
+authors' workloads and pinned nightly, with a different build and sampling
+setup from this screen.

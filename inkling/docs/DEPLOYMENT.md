@@ -1,11 +1,12 @@
 # Deploy Inkling 2 Mini
 
 The `inkling-rtx6000` branch is a development candidate. Verify status in the
-benchmark report before selecting a production profile.
+[benchmark report](BENCHMARKS.md) before selecting a production profile.
 
 Use a Linux AMD64 host, Docker Engine with the Compose v2 plugin and BuildKit,
-and the NVIDIA Container Toolkit configured for Docker. Use a CUDA 13.2
-compatible NVIDIA driver. The RunPod test host uses driver `595.112.07`.
+and the NVIDIA Container Toolkit configured for Docker. Use an NVIDIA driver
+with native CUDA 13.2 support. The RunPod test host uses driver `595.112.07`.
+NVIDIA ships `595.58.03` with CUDA 13.2 Update 1. [CUDA release notes](https://docs.nvidia.com/cuda/pdf/CUDA_Toolkit_Release_Notes.pdf) · [Docker Compose GPU setup](https://docs.docker.com/compose/how-tos/gpu-support/)
 The build needs enough disk for the base image, engine compilation, checkpoints,
 and caches, and several CPU cores. Reduce `INKLING_BUILD_JOBS` on memory-limited hosts.
 
@@ -83,16 +84,30 @@ print(call("Write one sentence about Saturn."))
 
 # Point this at one of your PNGs to exercise native vision.
 image = base64.b64encode(Path("sample.png").read_bytes()).decode()
-print(call([
-    {"type": "text", "text": "Describe this image."},
-    {"type": "image_url", "image_url": {"url": f"data:image/png;base64,{image}"}},
-]))
+print(
+    call(
+        [
+            {"type": "text", "text": "Describe this image."},
+            {
+                "type": "image_url",
+                "image_url": {"url": f"data:image/png;base64,{image}"},
+            },
+        ]
+    )
+)
 
-tool = {"type": "function", "function": {
-    "name": "weather", "description": "Get city weather.",
-    "parameters": {"type": "object", "properties": {"city": {"type": "string"}},
-                   "required": ["city"]},
-}}
+tool = {
+    "type": "function",
+    "function": {
+        "name": "weather",
+        "description": "Get city weather.",
+        "parameters": {
+            "type": "object",
+            "properties": {"city": {"type": "string"}},
+            "required": ["city"],
+        },
+    },
+}
 print(call("Use the weather tool for Seattle.", tools=[tool], tool_choice="auto"))
 
 schema = {
@@ -101,8 +116,15 @@ schema = {
     "required": ["answer"],
     "additionalProperties": False,
 }
-print(call("What is 6 times 7?", response_format={"type": "json_schema",
-    "json_schema": {"name": "answer", "schema": schema, "strict": True}}))
+print(
+    call(
+        "What is 6 times 7?",
+        response_format={
+            "type": "json_schema",
+            "json_schema": {"name": "answer", "schema": schema, "strict": True},
+        },
+    )
+)
 
 with ThreadPoolExecutor(max_workers=4) as pool:
     print(list(pool.map(call, ["Explain rain.", "Describe fog.", "What is dew?"])))

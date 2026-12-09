@@ -3,17 +3,22 @@
 import base64
 import io
 import json
-from pathlib import Path
 import sys
 import time
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "inkling" / "benchmarks"))
-from run_benchmarks import (  # noqa: E402
-    Client, counter_changes, exact_prompt, speculative_metrics, stream_result, summarize,
-)
 from quality import long_document  # noqa: E402
+from run_benchmarks import (  # noqa: E402
+    Client,
+    counter_changes,
+    exact_prompt,
+    speculative_metrics,
+    stream_result,
+    summarize,
+)
 from smoke import cases, image_url  # noqa: E402
 
 
@@ -33,30 +38,46 @@ class HarnessTest(unittest.TestCase):
             {"choices": [{"token_ids": [], "finish_reason": "length"}]},
             {"choices": [], "usage": {"prompt_tokens": 100, "completion_tokens": 3}},
         ]
-        events = b"".join(b"data:" + json.dumps(entry).encode() + b"\n\n" for entry in entries)
+        events = b"".join(
+            b"data:" + json.dumps(entry).encode() + b"\n\n" for entry in entries
+        )
         client = Client("http://example.test/v1", 1)
         payload = {"ignore_eos": True, "max_tokens": 3}
-        with patch.object(client, "open", return_value=io.BytesIO(events + b"data:[DONE]\n\n")):
-            record = stream_result(client, "/v1/completions", payload, time.perf_counter(), 100)
+        with patch.object(
+            client, "open", return_value=io.BytesIO(events + b"data:[DONE]\n\n")
+        ):
+            record = stream_result(
+                client, "/v1/completions", payload, time.perf_counter(), 100
+            )
         self.assertNotIn("error", record)
         self.assertEqual([count for _, count in record["events"]], [1, 2])
         summary = summarize([record])
         self.assertEqual(summary["requests_completed"], 1)
         self.assertEqual(summary["multi_token_events"], 1)
-        self.assertAlmostEqual(summary["stream_event_gap_s"]["p50"],
-                               2 * summary["estimated_inter_token_latency_s"]["p50"])
+        self.assertAlmostEqual(
+            summary["stream_event_gap_s"]["p50"],
+            2 * summary["estimated_inter_token_latency_s"]["p50"],
+        )
 
     def test_truncated_stream_is_failure(self):
         client = Client("http://example.test/v1", 1)
-        with patch.object(client, "open", return_value=io.BytesIO(b'data: {"choices":[]}\n\n')):
+        with patch.object(
+            client, "open", return_value=io.BytesIO(b'data: {"choices":[]}\n\n')
+        ):
             record = stream_result(client, "/v1/completions", {}, time.perf_counter())
         self.assertIn("before the [DONE] event", record["error"])
 
     def test_speculative_metrics_use_run_deltas_and_positions(self):
-        prior = {"vllm:spec_decode_num_drafts_total": 10, "vllm:spec_decode_num_draft_tokens_total": 40}
-        after = {"vllm:spec_decode_num_drafts_total": 12, "vllm:spec_decode_num_draft_tokens_total": 48,
-                 "vllm:spec_decode_num_accepted_tokens_total": 5,
-                 'vllm:spec_decode_num_accepted_tokens_per_pos_total{position="0"}': 2}
+        prior = {
+            "vllm:spec_decode_num_drafts_total": 10,
+            "vllm:spec_decode_num_draft_tokens_total": 40,
+        }
+        after = {
+            "vllm:spec_decode_num_drafts_total": 12,
+            "vllm:spec_decode_num_draft_tokens_total": 48,
+            "vllm:spec_decode_num_accepted_tokens_total": 5,
+            'vllm:spec_decode_num_accepted_tokens_per_pos_total{position="0"}': 2,
+        }
         result = speculative_metrics(counter_changes(prior, after))
         self.assertEqual(result["acceptance_rate"], 5 / 8)
         self.assertEqual(result["mean_accepted_per_step"], 2.5)
@@ -65,8 +86,12 @@ class HarnessTest(unittest.TestCase):
 
     def test_vision_fixtures_and_counterfactual_order(self):
         url = image_url(text="4729")
-        self.assertTrue(base64.b64decode(url.split(",", 1)[1]).startswith(b"\x89PNG\r\n\x1a\n"))
-        fixtures = {name: (prompt[0]["content"], check) for name, prompt, check, _ in cases(0)}
+        self.assertTrue(
+            base64.b64decode(url.split(",", 1)[1]).startswith(b"\x89PNG\r\n\x1a\n")
+        )
+        fixtures = {
+            name: (prompt[0]["content"], check) for name, prompt, check, _ in cases(0)
+        }
         originals, check_original = fixtures["multiple-images"]
         reversed_images, check_reversed = fixtures["image-order-counterfactual"]
         self.assertEqual(originals[:2], reversed_images[:2][::-1])

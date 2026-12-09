@@ -1,0 +1,2 @@
+timestamp, name, memory.total [MiB], power.limit [W], clocks.current.graphics [MHz], clocks.current.memory [MHz], clocks.max.graphics [MHz], clocks.max.memory [MHz], driver_version, pcie.link.gen.max, pcie.link.width.max, pcie.link.gen.current, pcie.link.width.current
+2026/12/09 23:11:55.444, NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB, 600.00 W, 2332 MHz, 12481 MHz, 2430 MHz, 12481 MHz, 595.112.07, 5, 16, 5, 16
