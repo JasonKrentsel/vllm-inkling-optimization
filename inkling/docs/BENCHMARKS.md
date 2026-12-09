@@ -176,6 +176,28 @@ The 524,288-token cases processed 523,776 input tokens and generated 512.
 Decode ranged from 265.65 to 267.95 tok/s after prefill. The long prefill
 dominated end-to-end latency.
 
+### Overlap with 16K to 64K agent sessions
+
+These bursts use distinct uncached prompts and 512 generated tokens. Each
+shape ran three times. Every request completed and the scheduler recorded no
+preemptions or prefix hits. `Overlap` is the peak number of streams emitting
+tokens concurrently in each repeat. Aggregate input at overlap excludes the
+extra tokens already generated.
+
+| Input per request | Concurrent arrivals | Overlap | Input tokens active at overlap | Aggregate decode tok/s | End-to-end output tok/s | p95 TTFT |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 16,384 | 8 | 8 | 131,072 | 560.55 | 501.32 | 5.91 s |
+| 16,384 | 16 | 16 | 262,144 | 584.82 | 548.93 | 11.93 s |
+| 32,768 | 8 | 8 | 262,144 | 284.89 | 253.83 | 12.83 s |
+| 32,768 | 16 | 16 | 524,288 | 307.16 | 287.86 | 25.91 s |
+| 65,536 | 8 | 8 | 524,288 | 144.57 | 127.42 | 29.71 s |
+| 65,536 | 16 | 11 | 720,896 | 133.90 | 126.28 | 62.52 s |
+
+For 64K prompts, doubling arrivals from eight to 16 roughly doubled tail
+TTFT while aggregate output throughput stayed flat. The 16-arrival test
+establishes overlap for 11 populated contexts. The deployment's 32-sequence
+scheduling limit is only an upper bound on actively decoding long sessions.
+
 ## External reference
 
 The [Hugging Face hillclimb](https://huggingface.co/blog/inkling-2-mini-inference-hillclimb)
