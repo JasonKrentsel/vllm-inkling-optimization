@@ -29,6 +29,18 @@ Run the same smoke command with `--expect-speculation` for DFlash2. Run it witho
 
 The text quality checks preserve their exact samples in source. The long-context check uses the chat tokenizer to approach each requested context limit with output room and distributes retrieval clues and distractors through the prompt. Only request context sizes configured on this server. The short fixtures and synthetic document cover regressions and do not measure general model quality.
 
+Capture the no-speculation token samples first. Give each drafter a disjoint
+seed range and pass the baseline file to compare generated positions 2–12.
+The permutation tests screen one prompt for distribution shifts. Assess the
+eleven comparisons together and use the saved draft counters to confirm that
+speculation actually ran.
+
+```sh
+python inkling/benchmarks/sampling.py --output results/baseline-samples.json
+python inkling/benchmarks/sampling.py --seed-offset 100000 \
+  --reference results/baseline-samples.json --output results/dspark-samples.json
+```
+
 Each benchmark result contains raw stream-event times and token counts, API usage, the test request schedule, Prometheus counter deltas, and best-effort GPU samples. End-to-end throughput divides successful token counts by workload wall time. Decode-window throughput excludes tokens delivered in each first stream event. The inter-token estimate divides chunk gaps by the number of tokens in each arriving chunk. A speculative server can deliver several tokens in one chunk. Keep raw event gaps next to the estimate when reporting latency. `prefill_tokens_per_s_sum_of_request_times` uses engine histogram sums and describes aggregate work divided by summed per-request times. For multi-request workloads those times can overlap. Use end-to-end input throughput for wall-clock throughput.
 
 GPU memory, power, and utilization peaks are sampled. Request overlap shows simultaneous client-visible decode streams, and the server's cache utilization and preemption deltas are captured separately. Confirm the configured GPU cache capacity and any CPU offloading from startup logs before classifying a workload as GPU-resident. The benchmark cannot recover kernel timings, image encoder timing, or live cache capacity from client timing alone.
