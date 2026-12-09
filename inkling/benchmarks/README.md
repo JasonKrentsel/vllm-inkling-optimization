@@ -25,10 +25,17 @@ python inkling/benchmarks/quality.py --context-limits 262144 524288 \
   --output results/dspark-quality.jsonl
 ```
 
-Run the same smoke command with `--expect-speculation` for DFlash2. Run it without that flag against the baseline. The smoke test uses generated images whose answers change when image order changes. The longer isolated image response must move draft-token counters when speculation is expected. Adjust `--filler-paragraphs` and use reported prompt usage to validate image requests at larger context lengths.
+Run the same smoke command with `--expect-speculation` for DFlash2. Run it without that flag against the baseline. The smoke test uses generated images whose answers change when image order changes. With speculation expected, the isolated image response must both propose and accept draft tokens. Adjust `--filler-paragraphs` and use reported prompt usage to validate image requests at larger context lengths.
 
 The text quality checks preserve their exact samples in source. The long-context check uses the chat tokenizer to approach each requested context limit with output room and distributes retrieval clues and distractors through the prompt. Only request context sizes configured on this server. The short fixtures and synthetic document cover regressions and do not measure general model quality.
 
 Each benchmark result contains raw stream-event times and token counts, API usage, the test request schedule, Prometheus counter deltas, and best-effort GPU samples. End-to-end throughput divides successful token counts by workload wall time. Decode-window throughput excludes tokens delivered in each first stream event. The inter-token estimate divides chunk gaps by the number of tokens in each arriving chunk. A speculative server can deliver several tokens in one chunk. Keep raw event gaps next to the estimate when reporting latency. `prefill_tokens_per_s_sum_of_request_times` uses engine histogram sums and describes aggregate work divided by summed per-request times. For multi-request workloads those times can overlap. Use end-to-end input throughput for wall-clock throughput.
 
 GPU memory, power, and utilization peaks are sampled. Request overlap shows simultaneous client-visible decode streams, and the server's cache utilization and preemption deltas are captured separately. Confirm the configured GPU cache capacity and any CPU offloading from startup logs before classifying a workload as GPU-resident. The benchmark cannot recover kernel timings, image encoder timing, or live cache capacity from client timing alone.
+
+Create a CSV of per-case medians, decode variability, completion counts, and
+GPU statistics from a directory of raw result files.
+
+```sh
+python inkling/benchmarks/summarize.py results --output results/summary.csv
+```

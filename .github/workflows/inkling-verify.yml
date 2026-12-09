@@ -1,0 +1,74 @@
+name: Verify Inkling deployment
+
+on:
+  workflow_dispatch:
+    inputs:
+      gpu:
+        description: Run the isolated Compose smoke test on a registered SM120 runner
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  manifests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out the selected commit
+        run: |
+          git init -q
+          git fetch --depth=1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Validate profiles and benchmark client
+        run: |
+          docker compose config --quiet
+          for profile in inkling/configs/*.env; do
+            docker compose --env-file "$profile" config --quiet
+          done
+          python3 -B -m unittest discover -s tests/inkling -v
+      - name: Verify pinned build inputs
+        run: |
+          python3 inkling/scripts/fetch_build_sources.py \
+            --cache "$RUNNER_TEMP/inkling-sources" \
+            --destination "$RUNNER_TEMP/inkling-assembled"
+          python3 inkling/scripts/build_wheelhouse.py \
+            --lock inkling/reproducibility/build-wheel-lock.txt \
+            --cache "$RUNNER_TEMP/inkling-wheels"
+
+  gpu:
+    if: inputs.gpu
+    needs: manifests
+    runs-on: [self-hosted, linux, x64, inkling-sm120]
+    timeout-minutes: 180
+    env:
+      COMPOSE_PROJECT_NAME: inkling-verify-${{ github.run_id }}-${{ github.run_attempt }}
+      INKLING_PORT: 18000
+      INKLING_SOURCE_REVISION: ${{ github.sha }}
+    steps:
+      - name: Check out the selected commit in an isolated directory
+        run: |
+          checkout="$RUNNER_TEMP/$COMPOSE_PROJECT_NAME"
+          mkdir "$checkout"
+          git -C "$checkout" init -q
+          git -C "$checkout" fetch --depth=1 \
+            "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "$GITHUB_SHA"
+          git -C "$checkout" checkout --detach FETCH_HEAD
+          test "$(git -C "$checkout" rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Build and exercise the GPU endpoint
+        run: |
+          cd "$RUNNER_TEMP/$COMPOSE_PROJECT_NAME"
+          docker compose up -d --build --wait --wait-timeout 2400
+          python3 inkling/benchmarks/smoke.py \
+            --base-url http://127.0.0.1:18000/v1 --expect-speculation --output smoke.json
+          docker compose --env-file inkling/configs/dflash2.env up -d --wait --wait-timeout 2400
+          python3 inkling/benchmarks/smoke.py \
+            --base-url http://127.0.0.1:18000/v1 --expect-speculation --output dflash2-smoke.json
+      - name: Stop the verification stack
+        if: always()
+        run: |
+          if cd "$RUNNER_TEMP/$COMPOSE_PROJECT_NAME" && test -f docker-compose.yml; then
+            docker compose down
+          fi

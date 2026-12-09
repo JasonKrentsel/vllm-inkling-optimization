@@ -2,7 +2,7 @@ ARG INKLING_BASE_IMAGE=vllm/vllm-openai:v0.35.0@sha256:2bc6605febd23ee04e059289f
 FROM ${INKLING_BASE_IMAGE} AS artifacts
 ARG INKLING_OFFLINE_BUILD=0
 COPY inkling/scripts/build_wheelhouse.py inkling/scripts/fetch_build_sources.py /build-inputs/inkling/scripts/
-COPY inkling/reproducibility/ /build-inputs/inkling/reproducibility/
+COPY inkling/reproducibility/build-wheel-lock.txt inkling/reproducibility/build-source-manifest.json /build-inputs/inkling/reproducibility/
 COPY inkling-build-archives/ /archives/
 WORKDIR /build-inputs
 RUN set -eu; \
@@ -38,6 +38,9 @@ RUN --network=none set -eu; \
     cd /built; sha256sum *.whl > wheel.sha256
 
 FROM ${INKLING_BASE_IMAGE} AS runtime
+ARG INKLING_SOURCE_REVISION=unrecorded
+LABEL org.opencontainers.image.revision=${INKLING_SOURCE_REVISION}
+ENV VLLM_BUILD_COMMIT=${INKLING_SOURCE_REVISION} VLLM_IMAGE_TAG=inkling-vllm:local
 WORKDIR /opt/inkling
 COPY --from=build /built /built
 COPY --from=artifacts /opt/inkling-sources/licenses/ /opt/inkling/source-licenses/
@@ -46,5 +49,6 @@ RUN --network=none cd /built && sha256sum -c wheel.sha256 && \
     env -u UV_OVERRIDE UV_COMPILE_BYTECODE=0 uv --no-config pip install --system --no-deps --offline /built/*.whl && \
     python3 -c "from importlib.metadata import version; import torch, vllm._C; assert version('vllm') == '0.35.0+inkling.sm120'" && \
     cp wheel.sha256 /opt/inkling/ && rm -r /built
-COPY inkling/ ./inkling/
+COPY inkling/scripts/launch.py inkling/scripts/model_artifacts.py ./inkling/scripts/
+COPY inkling/reproducibility/model-manifest.json ./inkling/reproducibility/
 ENTRYPOINT ["python3", "/opt/inkling/inkling/scripts/launch.py"]

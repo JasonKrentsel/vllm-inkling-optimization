@@ -9,6 +9,7 @@ services:
         INKLING_BASE_IMAGE: ${INKLING_BASE_IMAGE:-vllm/vllm-openai:v0.35.0@sha256:2bc6605febd23ee04e059289f098f85346c403fb43c674df16279ed1aeb7d9ff}
         INKLING_BUILD_JOBS: ${INKLING_BUILD_JOBS:-8}
         INKLING_OFFLINE_BUILD: ${INKLING_OFFLINE_BUILD:-0}
+        INKLING_SOURCE_REVISION: ${INKLING_SOURCE_REVISION:-unrecorded}
     init: true
     restart: unless-stopped
     stop_grace_period: 45s
@@ -29,6 +30,7 @@ services:
       TORCHINDUCTOR_CACHE_DIR: /cache/kernels/torchinductor
       FLASHINFER_WORKSPACE_BASE: /cache/kernels/flashinfer
       VLLM_API_KEY: ${VLLM_API_KEY:-}
+      VLLM_NO_USAGE_STATS: "1"
       VLLM_WSL2_ENABLE_PIN_MEMORY: "${VLLM_WSL2_ENABLE_PIN_MEMORY:-1}"
       INKLING_BIND_ADDRESS: ${INKLING_BIND_ADDRESS:-127.0.0.1}
       INKLING_MODEL_ROOT: /models

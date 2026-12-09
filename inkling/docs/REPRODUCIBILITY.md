@@ -6,7 +6,16 @@ The [artifact manifest](../reproducibility/artifact-manifest.json) links exact P
 
 ## Preserve dependencies under your control
 
-1. Copy the AMD64 base image digest to a private registry or an OCI archive with a digest-preserving OCI tool. Store the image together with its manifest and layers. Verify the copied manifest digest against the manifest before using it.
+1. Copy the AMD64 base image digest to a private registry or archive with a digest-preserving tool. With Skopeo, a directory transport preserves the Docker manifest and its layers.
+
+   ```sh
+   skopeo copy --preserve-digests \
+     docker://docker.io/vllm/vllm-openai@sha256:2bc6605febd23ee04e059289f098f85346c403fb43c674df16279ed1aeb7d9ff \
+     dir:/path/to/inkling-image-archive
+   sha256sum /path/to/inkling-image-archive/manifest.json
+   ```
+
+   Verify this SHA-256 against the AMD64 image reference in the artifact manifest. Restore with `skopeo copy --preserve-digests dir:/path/to/inkling-image-archive docker://registry.example/inkling-base:archive`.
 2. Download the hash-verified source archives, wheels, and model files to a local archive or object store you control.
 
    ```sh

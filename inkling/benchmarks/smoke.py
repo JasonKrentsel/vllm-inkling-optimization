@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: Copyright contributors to the vLLM project
+
 """Validate image grounding, native API parsers, and active multimodal drafting."""
 
 import argparse
@@ -352,6 +355,11 @@ def main():
                     f"Expected active image drafting: {args.expect_speculation}, "
                     f"observed: {observed}"
                 )
+            elif (
+                args.expect_speculation and not result["speculation"]["accepted_tokens"]
+            ):
+                result["passed"] = False
+                result["error"] = "The target accepted no drafts for the image request"
         results.append(result)
         print(f"{result['case']}: {'pass' if result['passed'] else 'fail'}", flush=True)
     results.append(stream_test(client, args.model, args.max_tokens))
