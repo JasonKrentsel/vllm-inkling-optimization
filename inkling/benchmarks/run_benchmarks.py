@@ -397,7 +397,21 @@ def fixed_request(model, prompt, output_tokens, temperature, top_p, seed, cache_
     }
 
 
+def chat_request(payload, length, index):
+    request = payload.copy()
+    for field in ("prompt", "min_tokens", "add_special_tokens", "ignore_eos"):
+        request.pop(field)
+    topic = tuple(TASKS)[index % len(TASKS)]
+    document = (CORPUS * (1 + length * 4 // len(CORPUS)))[: length * 4]
+    request["messages"] = [
+        {"role": "system", "content": "Answer the user's request in clear prose."},
+        {"role": "user", "content": document + TASKS[topic]},
+    ]
+    return request
+
+
 def run_case(client, args, case, repeat, schedule, corpus, suffixes):
+    route = "/v1/chat/completions" if args.chat else "/v1/completions"
     payloads = []
     for index, (length, delay) in enumerate(schedule):
         actual_length = (
@@ -415,12 +429,15 @@ def run_case(client, args, case, repeat, schedule, corpus, suffixes):
             args.seed + index,
             salt,
         )
+        if args.chat:
+            payload = chat_request(payload, actual_length, index)
+            actual_length = None
         payloads.append((payload, actual_length, delay))
         if args.cache == "cached":
             priming_payload = {**payload, "max_tokens": 1, "min_tokens": 1}
             priming = stream_result(
                 client,
-                "/v1/completions",
+                route,
                 priming_payload,
                 time.perf_counter(),
                 actual_length,
@@ -437,7 +454,7 @@ def run_case(client, args, case, repeat, schedule, corpus, suffixes):
     def run_request(payload, length, delay):
         start_gate.wait()
         time.sleep(max(0, origin + delay - time.perf_counter()))
-        record = stream_result(client, "/v1/completions", payload, origin, length)
+        record = stream_result(client, route, payload, origin, length)
         record.update(
             input_tokens_requested=length,
             output_tokens_requested=args.output_tokens,
@@ -530,6 +547,11 @@ def parse_args():
         action="store_true",
         help="Subtract generation headroom from context length",
     )
+    parser.add_argument(
+        "--chat",
+        action="store_true",
+        help="Use chat prompts of approximate size and honor natural stop tokens",
+    )
     parser.add_argument("--output-tokens", type=int, default=512)
     parser.add_argument("--cache", choices=("uncached", "cached"), default="uncached")
     parser.add_argument("--repeat", type=int, default=3)
@@ -545,6 +567,8 @@ def parse_args():
         help="Sample nvidia-smi on the server's GPU host",
     )
     args = parser.parse_args()
+    if args.chat and (args.mixed is not None or args.length_includes_output):
+        parser.error("--chat uses approximate prompt lengths without mixed schedules")
     if (
         min(
             args.output_tokens,
@@ -624,8 +648,14 @@ def main():
                 args.seed,
                 f"{args.run_id}:warmup:{index}",
             )
+            route = "/v1/completions"
+            expected_input = len(prompt)
+            if args.chat:
+                payload = chat_request(payload, 1024, index)
+                route = "/v1/chat/completions"
+                expected_input = None
             result = stream_result(
-                client, "/v1/completions", payload, time.perf_counter(), len(prompt)
+                client, route, payload, time.perf_counter(), expected_input
             )
             if "error" in result:
                 raise SystemExit(f"Warmup failed: {result['error']}")

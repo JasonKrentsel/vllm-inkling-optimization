@@ -54,6 +54,36 @@ pool of 675,341 tokens. The reported 2.58× concurrency at 262,144 tokens is
 a startup capacity calculation. See workload measurements for sustained
 overlap.
 
+## Native DSpark, BF16 KV, probabilistic sampling
+
+The stock release image served DSpark on SM120 with the bundled drafter,
+seven speculative positions, and the same context and scheduling settings.
+The launch-day workaround in [vLLM #69096](https://github.com/vllm-project/vllm/pull/69096)
+was unnecessary for this build. The engine reported 59.34 GiB available for KV
+and a shared budget of 581,294 tokens, or 2.22× 262,144-token requests by its
+startup calculation. It logged 19.11 GiB for model and drafter weights.
+
+| Prompt tokens | Requests | Median decode tok/s | Median draft acceptance |
+| ---: | ---: | ---: | ---: |
+| 1,024 | 1 | 571.95 | 90.0% |
+| 1,024 | 8 | 1,846.76 | 80.8% |
+| 1,024 | 16 | 2,465.42 | 81.2% |
+| 16,384 | 1 | 512.68 | 80.6% |
+| 16,384 | 8 | 529.48 | 70.6% |
+| 16,384 | 16 | 560.64 | 69.6% |
+
+All 150 requests completed with zero observed preemptions. These are
+fixed-output stress measurements. The synthetic prompts and forced 512-token
+continuations yielded much higher acceptance than naturally ending image
+requests. Use the separate chat workload for interactive estimates.
+
+DSpark passed the vision smoke suite. The isolated image explanation used 142
+input tokens and 706 generated tokens in 3.70 seconds. Its 292 draft steps
+proposed 2,044 tokens and accepted 415, with 20.3% acceptance. On the
+long-context quality fixture, it retrieved both clues correctly from
+261,084 input tokens and generated 313 tokens. One obscure-knowledge fixture
+exhausted its 1,024-token generation budget during reasoning.
+
 ## External reference
 
 The [Hugging Face hillclimb](https://huggingface.co/blog/inkling-2-mini-inference-hillclimb)
