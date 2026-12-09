@@ -12,7 +12,6 @@ from pathlib import Path
 from urllib.parse import quote
 from urllib.request import urlopen
 
-
 MANIFEST = (
     Path(__file__).resolve().parents[1] / "reproducibility" / "model-manifest.json"
 )
@@ -28,14 +27,11 @@ def matches(path, artifact):
 
 def download(url, path, artifact):
     path.parent.mkdir(parents=True, exist_ok=True)
-    output = tempfile.NamedTemporaryFile(
-        dir=path.parent, prefix=f".{path.name}.", suffix=".partial", delete=False
-    )
-    temporary = Path(output.name)
     sha256 = hashlib.sha256()
     size = 0
-    try:
-        with output, urlopen(url, timeout=90) as response:
+    with tempfile.TemporaryDirectory(dir=path.parent, prefix=".partial-") as staging:
+        temporary = Path(staging) / path.name
+        with temporary.open("wb") as output, urlopen(url, timeout=90) as response:
             while block := response.read(CHUNK_SIZE):
                 size += len(block)
                 if size > artifact["size"]:
@@ -48,8 +44,36 @@ def download(url, path, artifact):
             os.fsync(output.fileno())
         temporary.chmod(0o644)
         temporary.replace(path)
-    finally:
-        temporary.unlink(missing_ok=True)
+
+
+def fetch_model_file(model, path, artifact, url):
+    # Use the Hub's resumable Xet transport for large artifacts when installed.
+    if artifact["size"] >= 512 * 1024 * 1024:
+        try:
+            from huggingface_hub import hf_hub_download
+        except ImportError:
+            pass
+        else:
+            staging = path.parent / ".downloads"
+            source = Path(
+                hf_hub_download(
+                    model["repository"],
+                    artifact["path"],
+                    revision=model["revision"],
+                    local_dir=staging,
+                )
+            )
+            try:
+                if not matches(source, artifact):
+                    if matches(path, artifact):
+                        return
+                    raise ValueError(f"Hub download size or SHA-256 mismatch: {path}")
+                source.replace(path)
+            except FileNotFoundError:
+                if not matches(path, artifact):
+                    raise
+            return
+    download(url, path, artifact)
 
 
 def main():
@@ -79,10 +103,13 @@ def main():
                 continue
             if args.action == "verify":
                 raise ValueError(f"Missing file or SHA-256 mismatch: {path}")
-            base = f'{manifest["source"]}/{model["repository"]}/resolve/{model["revision"]}'
-            url = f'{base}/{quote(artifact["path"])}'
+            base = (
+                f"{manifest['source']}/{model['repository']}"
+                f"/resolve/{model['revision']}"
+            )
+            url = f"{base}/{quote(artifact['path'])}"
             print(f"Fetching {model['role']} {artifact['path']}", file=sys.stderr)
-            download(url, path, artifact)
+            fetch_model_file(model, path, artifact, url)
         print(f"Verified {model['role']} model at {directory}", file=sys.stderr)
 
 

@@ -5,14 +5,17 @@
   "cuda_target": "12.0",
   "base_image": {
     "reference": "docker.io/vllm/vllm-openai:v0.35.0@sha256:2bc6605febd23ee04e059289f098f85346c403fb43c674df16279ed1aeb7d9ff",
+    "reported_vllm_build_commit": "e16080dbffc222034c85eb8cc0bcce00a2ef0463",
     "bundled_dependencies": {
       "cuda_compiler": "13.2.86",
-      "python": "3.14",
+      "python": "3.14.10",
       "torch": "2.14.0+cu132",
       "triton": "3.8.0",
       "flashinfer_python": "0.7.6.post1",
       "transformers": "5.25.1",
-      "tokenizers": "0.23.3"
+      "tokenizers": "0.23.3",
+      "huggingface_hub": "2.6.0",
+      "hf_xet": "1.8.2"
     },
     "archive_method": "Preserve the selected manifest and all layers in an OCI archive or immutable registry."
   },

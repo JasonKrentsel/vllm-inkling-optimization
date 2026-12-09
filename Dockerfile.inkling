@@ -15,11 +15,12 @@ ARG INKLING_BUILD_JOBS=8
 ENV TORCH_CUDA_ARCH_LIST=12.0 \
     CUDA_HOME=/usr/local/cuda \
     NVCC_THREADS=2 \
+    UV_COMPILE_BYTECODE=0 \
     VLLM_VERSION_OVERRIDE=0.35.0+inkling.sm120 \
     CMAKE_ARGS="-DFETCHCONTENT_FULLY_DISCONNECTED=ON"
 COPY --from=artifacts /opt/inkling-sources /opt/inkling-sources
 COPY --from=artifacts /archives/wheels /archives/wheels
-RUN --network=none uv pip install --system --no-deps --require-hashes --offline -r /archives/wheels/local-requirements.txt
+RUN --network=none env -u UV_OVERRIDE uv --no-config pip install --system --no-deps --require-hashes --offline -r /archives/wheels/local-requirements.txt
 WORKDIR /src
 COPY CMakeLists.txt MANIFEST.in pyproject.toml setup.py README.md LICENSE ./
 COPY cmake/ ./cmake/
@@ -31,7 +32,7 @@ COPY vllm/ ./vllm/
 RUN --network=none set -eu; \
     . /opt/inkling-sources/build-sources.env; \
     export CMAKE_ARGS="$CMAKE_ARGS -DFETCHCONTENT_SOURCE_DIR_VLLM-FLASH-ATTN:PATH=$VLLM_FLASH_ATTN_SRC_DIR"; \
-    unset VLLM_FLASH_ATTN_SRC_DIR; \
+    unset VLLM_FLASH_ATTN_SRC_DIR UV_OVERRIDE; \
     export MAX_JOBS="$INKLING_BUILD_JOBS"; \
     uv build --wheel --no-build-isolation --offline --python /usr/bin/python3 --out-dir /built; \
     cd /built; sha256sum *.whl > wheel.sha256
@@ -42,8 +43,8 @@ COPY --from=build /built /built
 COPY --from=artifacts /opt/inkling-sources/licenses/ /opt/inkling/source-licenses/
 RUN --network=none cd /built && sha256sum -c wheel.sha256 && \
     uv pip uninstall --system vllm && \
-    uv pip install --system --no-deps --offline /built/*.whl && \
-    python3 -c "from importlib.metadata import version; assert version('vllm') == '0.35.0+inkling.sm120'" && \
+    env -u UV_OVERRIDE UV_COMPILE_BYTECODE=0 uv --no-config pip install --system --no-deps --offline /built/*.whl && \
+    python3 -c "from importlib.metadata import version; import torch, vllm._C; assert version('vllm') == '0.35.0+inkling.sm120'" && \
     cp wheel.sha256 /opt/inkling/ && rm -r /built
 COPY inkling/ ./inkling/
 ENTRYPOINT ["python3", "/opt/inkling/inkling/scripts/launch.py"]

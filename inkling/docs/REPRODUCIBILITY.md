@@ -15,6 +15,8 @@ The [artifact manifest](../reproducibility/artifact-manifest.json) links exact P
    python inkling/scripts/model_artifacts.py fetch --root /path/to/model-archive --role all
    ```
 
+   The serving image includes the Hub's resumable transfer client. On an archival host, `huggingface-hub==2.6.0` with `hf-xet==1.8.2` enables the same transport for large files. Offline verification needs only Python.
+
 3. Preserve the fork and release results with the artifacts. Keep the Git SHA and output image manifest for each verified build. Saving model data requires roughly 21 GB. Synthetic workload fixtures live with the benchmark scripts.
 4. Restore archived wheels and sources into the same Compose build-context directories and set `INKLING_OFFLINE_BUILD=1`. Restore the base manifest and layers to your registry. Set `INKLING_BASE_IMAGE` to its digest reference if using a different registry. A fully disconnected build also needs the base image in a registry reachable by the local builder. Retain the original manifest digest or verify the archived image before assigning a local transport tag.
 5. Mount the archived model directory as `INKLING_MODEL_STORAGE` and set `INKLING_OFFLINE=1` for local-only startup. The launcher verifies model bytes before starting the server. Direct path overrides are useful for experiments. Use verified manifest paths for reproducible deployments.

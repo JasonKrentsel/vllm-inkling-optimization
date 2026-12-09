@@ -14,6 +14,7 @@ ARTIFACTS = Path(__file__).with_name("model_artifacts.py")
 
 def launch_command(environ: dict[str, str], target: str, draft: str) -> list[str]:
     """Translate Compose settings into an argv array."""
+
     def setting(key: str, default: str) -> str:
         return environ.get(f"INKLING_{key}") or default
 
@@ -97,9 +98,15 @@ def resolve_model(role: str) -> str:
 def main() -> None:
     bind = os.environ.get("INKLING_BIND_ADDRESS", "127.0.0.1")
     if bind not in {"127.0.0.1", "::1", "[::1]"} and not os.environ.get("VLLM_API_KEY"):
-        raise SystemExit("Set VLLM_API_KEY before publishing beyond the loopback interface")
+        raise SystemExit(
+            "Set VLLM_API_KEY before publishing beyond the loopback interface"
+        )
     target = resolve_model("target")
-    draft = resolve_model("draft") if os.environ.get("INKLING_SPEC_METHOD") == "dflash2" else ""
+    draft = (
+        resolve_model("draft")
+        if os.environ.get("INKLING_SPEC_METHOD") == "dflash2"
+        else ""
+    )
     command = launch_command(dict(os.environ), target, draft)
     os.environ["HF_HUB_OFFLINE"] = "1"
     os.environ["TRANSFORMERS_OFFLINE"] = "1"

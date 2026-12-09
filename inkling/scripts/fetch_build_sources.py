@@ -4,15 +4,18 @@
 import argparse
 import hashlib
 import json
-from pathlib import Path, PurePosixPath
 import shlex
 import shutil
 import tarfile
 import tempfile
 import urllib.request
+from pathlib import Path, PurePosixPath
 
-
-DEFAULT_MANIFEST = Path(__file__).resolve().parents[1] / "reproducibility" / "build-source-manifest.json"
+DEFAULT_MANIFEST = (
+    Path(__file__).resolve().parents[1]
+    / "reproducibility"
+    / "build-source-manifest.json"
+)
 
 
 def local_path(value):
@@ -42,10 +45,17 @@ def cached_archive(cache, artifact, offline):
     if offline:
         raise FileNotFoundError(f"Pinned archive missing from offline cache: {target}")
 
-    with tempfile.TemporaryDirectory(prefix="inkling-download-", dir=cache) as temporary:
+    with tempfile.TemporaryDirectory(
+        prefix="inkling-download-", dir=cache
+    ) as temporary:
         pending = Path(temporary) / name
-        request = urllib.request.Request(artifact["url"], headers={"User-Agent": "inkling-vllm-build"})
-        with urllib.request.urlopen(request, timeout=120) as response, pending.open("wb") as output:
+        request = urllib.request.Request(
+            artifact["url"], headers={"User-Agent": "inkling-vllm-build"}
+        )
+        with (
+            urllib.request.urlopen(request, timeout=120) as response,
+            pending.open("wb") as output,
+        ):
             shutil.copyfileobj(response, output)
         verify(pending, artifact)
         pending.replace(target)
@@ -54,13 +64,17 @@ def cached_archive(cache, artifact, offline):
 
 def extract_source(archive, destination):
     destination.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix="inkling-unpack-", dir=destination.parent) as temporary:
+    with tempfile.TemporaryDirectory(
+        prefix="inkling-unpack-", dir=destination.parent
+    ) as temporary:
         extracted = Path(temporary)
         with tarfile.open(archive, "r:gz") as source:
             source.extractall(extracted, filter="data")
         roots = list(extracted.iterdir())
         if len(roots) != 1 or not roots[0].is_dir() or roots[0].is_symlink():
-            raise ValueError(f"Archive must contain exactly one source directory: {archive}")
+            raise ValueError(
+                f"Archive must contain exactly one source directory: {archive}"
+            )
         # GitHub's parent archive can contain an empty placeholder at a gitlink.
         if destination.is_dir() and not destination.is_symlink():
             destination.rmdir()
@@ -69,34 +83,57 @@ def extract_source(archive, destination):
 
 def restore(manifest, archives, destination):
     if destination.exists():
-        raise FileExistsError(f"Build sources destination already exists: {destination}")
+        raise FileExistsError(
+            f"Build sources destination already exists: {destination}"
+        )
     destination.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix="inkling-build-sources-", dir=destination.parent) as temporary:
+    with tempfile.TemporaryDirectory(
+        prefix="inkling-build-sources-", dir=destination.parent
+    ) as temporary:
         source_root = Path(temporary) / "sources"
         source_root.mkdir()
         licenses = source_root / "licenses"
         licenses.mkdir()
-        for artifact, archive in sorted(archives, key=lambda entry: entry[0]["destination"].count("/")):
+        for artifact, archive in sorted(
+            archives, key=lambda entry: entry[0]["destination"].count("/")
+        ):
             path = local_path(artifact["destination"])
             target = source_root / path
             extract_source(archive, target)
-            shutil.copyfile(target / "LICENSE", licenses / ("-".join(path.parts) + ".txt"))
+            notice = target / "LICENSE"
+            if not notice.is_file():
+                notice = target / "LICENSE.txt"
+            shutil.copyfile(notice, licenses / ("-".join(path.parts) + ".txt"))
+            if (target / "NOTICE").is_file():
+                shutil.copyfile(
+                    target / "NOTICE", licenses / ("-".join(path.parts) + "-NOTICE.txt")
+                )
         settings = []
         for variable, raw_path in manifest["environment"].items():
             path = local_path(raw_path)
             if not (source_root / path).is_dir():
-                raise FileNotFoundError(f"Required local dependency source is missing: {path}")
+                raise FileNotFoundError(
+                    f"Required local dependency source is missing: {path}"
+                )
             settings.append(f"export {variable}={shlex.quote(str(destination / path))}")
-        (source_root / "build-sources.env").write_text("\n".join(settings) + "\n", encoding="utf-8", newline="\n")
+        (source_root / "build-sources.env").write_text(
+            "\n".join(settings) + "\n", encoding="utf-8", newline="\n"
+        )
         source_root.replace(destination)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--manifest", type=Path, default=DEFAULT_MANIFEST)
-    parser.add_argument("--cache", type=Path, required=True, help="Directory of verified archive files")
-    parser.add_argument("--destination", type=Path, help="New directory to assemble source trees in")
-    parser.add_argument("--offline", action="store_true", help="Require every archive to exist locally")
+    parser.add_argument(
+        "--cache", type=Path, required=True, help="Directory of verified archive files"
+    )
+    parser.add_argument(
+        "--destination", type=Path, help="New directory to assemble source trees in"
+    )
+    parser.add_argument(
+        "--offline", action="store_true", help="Require every archive to exist locally"
+    )
     args = parser.parse_args()
     with args.manifest.open(encoding="utf-8") as source:
         manifest = json.load(source)
