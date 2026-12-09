@@ -147,6 +147,35 @@ position's accepted count by its verified count, summed over the repeats.
 | DSpark k=7 | 91.8% | 84.9% | 80.2% | 73.8% | 66.1% | 56.2% | 45.2% |
 | Patched DFlash2 k=7 | 95.8% | 93.2% | 90.4% | 88.3% | 87.2% | 86.2% | 85.5% |
 
+## Long-context DSpark with BF16 KV
+
+At 0.90 GPU-memory utilization, an 8,192-token prefill budget, and 32 maximum
+scheduled sequences, DSpark k=7 with probabilistic drafting reported 63.89 GiB
+of KV capacity. The engine's group-aware estimate was 917,761 logical tokens,
+equivalent to 1.75 requests at its 524,288-total-token ceiling. Sliding-window
+and draft cache groups affect shorter shapes, so use the workload results
+for concurrency at other lengths.
+
+Each row is the median of three uncached single-request runs after one warmup.
+The input used the listed total ceiling minus 512 tokens reserved for output.
+All 24 requests completed with zero preemptions. CUDA compilation ran on the
+same host during these measurements and also used CPU resources.
+
+| Total tokens | Decode tok/s | Prefill tok/s | Time to first token | End-to-end output tok/s |
+| ---: | ---: | ---: | ---: | ---: |
+| 1,024 | 534.76 | 13,786 | 44 ms | 512.01 |
+| 4,096 | 557.97 | 22,375 | 169 ms | 471.64 |
+| 16,384 | 559.22 | 22,890 | 719 ms | 312.82 |
+| 32,768 | 539.81 | 21,157 | 1.56 s | 204.39 |
+| 65,536 | 483.49 | 18,279 | 3.61 s | 109.64 |
+| 131,072 | 454.42 | 14,206 | 9.26 s | 49.28 |
+| 262,144 | 337.42 | 9,791 | 26.87 s | 18.04 |
+| 524,288 | 266.62 | 6,035 | 87.00 s | 5.76 |
+
+The 524,288-token cases processed 523,776 input tokens and generated 512.
+Decode ranged from 265.65 to 267.95 tok/s after prefill. The long prefill
+dominated end-to-end latency.
+
 ## External reference
 
 The [Hugging Face hillclimb](https://huggingface.co/blog/inkling-2-mini-inference-hillclimb)

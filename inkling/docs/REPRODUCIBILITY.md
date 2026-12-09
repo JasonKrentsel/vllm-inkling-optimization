@@ -16,6 +16,17 @@ The [artifact manifest](../reproducibility/artifact-manifest.json) links exact P
    ```
 
    Verify this SHA-256 against the AMD64 image reference in the artifact manifest. Restore with `skopeo copy --preserve-digests dir:/path/to/inkling-image-archive docker://registry.example/inkling-base:archive`.
+
+   Regctl can also preserve the original manifest in an OCI layout. The
+   verifier checks the original manifest digest and every referenced blob.
+
+   ```sh
+   regctl image copy \
+     docker.io/vllm/vllm-openai@sha256:2bc6605febd23ee04e059289f098f85346c403fb43c674df16279ed1aeb7d9ff \
+     ocidir:///path/to/inkling-base:amd64
+   python inkling/scripts/verify_oci.py /path/to/inkling-base \
+     --digest sha256:2bc6605febd23ee04e059289f098f85346c403fb43c674df16279ed1aeb7d9ff
+   ```
 2. Download the hash-verified source archives, wheels, and model files to a local archive or object store you control.
 
    ```sh
@@ -30,7 +41,7 @@ The [artifact manifest](../reproducibility/artifact-manifest.json) links exact P
 4. Restore archived wheels and sources into the same Compose build-context directories and set `INKLING_OFFLINE_BUILD=1`. Restore the base manifest and layers to your registry. Set `INKLING_BASE_IMAGE` to its digest reference if using a different registry. A fully disconnected build also needs the base image in a registry reachable by the local builder. Retain the original manifest digest or verify the archived image before assigning a local transport tag.
 5. Mount the archived model directory as `INKLING_MODEL_STORAGE` and set `INKLING_OFFLINE=1` for local-only startup. The launcher verifies model bytes before starting the server. Direct path overrides are useful for experiments. Use verified manifest paths for reproducible deployments.
 
-The pins provide integrity. Long-term availability requires preserving the bytes. The registry, wheel index, and model host remain external inputs until the archive is made. The output wheel hash records a specific build and can be compared across rebuilds. GPU drivers are host inputs and may affect inference results.
+The pins provide integrity. Long-term availability requires preserving the bytes. The registry, wheel index, and model host remain external inputs until the archive is made. The output wheel hash records a specific build and can be compared across rebuilds. GPU drivers are host inputs and may affect inference results. `runtime-packages.txt` inventories the base environment. The fork's runtime installs the source-built `0.35.0+inkling.sm120` wheel in place of the listed upstream package.
 
 ## Update upstream deliberately
 
