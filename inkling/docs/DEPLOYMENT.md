@@ -10,7 +10,8 @@ NVIDIA ships `595.58.03` with CUDA 13.2 Update 1. [CUDA release notes](https://d
 The build needs enough disk for the base image, engine compilation, checkpoints,
 and caches, and several CPU cores. Reduce `INKLING_BUILD_JOBS` on memory-limited hosts.
 See [RunPod image verification](RUNPOD.md) for testing a Docker-built image in
-an existing GPU pod.
+an existing GPU pod and [inference changes](OPTIMIZATIONS.md) for the
+source-level differences from upstream.
 
 ```sh
 docker compose up -d --build

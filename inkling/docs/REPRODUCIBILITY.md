@@ -43,6 +43,13 @@ The [artifact manifest](../reproducibility/artifact-manifest.json) links exact P
 
 The pins provide integrity. Long-term availability requires preserving the bytes. The registry, wheel index, and model host remain external inputs until the archive is made. The output wheel hash records a specific build and can be compared across rebuilds. GPU drivers are host inputs and may affect inference results. `runtime-packages.txt` inventories the base environment. The fork's runtime installs the source-built `0.35.0+inkling.sm120` wheel in place of the listed upstream package.
 
+The `artifacts` stage passed on a separate GitHub checkout of
+`7dc6e72bb47cd24558c743468af0b9a8b9e5f41a` with `--network=none` and
+`INKLING_OFFLINE_BUILD=1`. The builder already had the digest-pinned base.
+It verified four archived wheels and assembled 14 archived sources. The
+[base archive check](../benchmarks/results/rtx6000-2026-12-09/base-oci-verification.json)
+verified the original base manifest and every referenced blob separately.
+
 ## Update upstream deliberately
 
 Keep prior verified tags. Fetch upstream explicitly and integrate onto a new branch. Reaudit CMake downloads and the dependency and model manifests before building. Run the endpoint regression suite and benchmark the resulting image on the RTX PRO 6000. Move the default branch only after the clean-clone build and validation pass.
