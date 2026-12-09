@@ -29,6 +29,11 @@ Run the same smoke command with `--expect-speculation` for DFlash2. Run it witho
 
 The text quality checks preserve their exact samples in source. The long-context check uses the chat tokenizer to approach each requested context limit with output room and distributes retrieval clues and distractors through the prompt. Only request context sizes configured on this server. The short fixtures and synthetic document cover regressions and do not measure general model quality.
 
+Run `python inkling/benchmarks/simpleqa.py --output results/simpleqa.jsonl`
+for a 24-question factuality screen with deterministic exact-match grading.
+The [fixture notice](fixtures/simpleqa-verified-NOTICE.md) records the dataset
+revision, license, sample selection, and how this evaluation is scored.
+
 Capture the no-speculation token samples first. Give each drafter a disjoint
 seed range and pass the baseline file to compare generated positions 2–12.
 The permutation tests screen one prompt for distribution shifts. Assess the

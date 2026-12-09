@@ -1,0 +1,179 @@
+{
+  "source": {
+    "dataset": "google/simpleqa-verified",
+    "revision": "0dc97e0d28d8233463e005cdc4475cc2a13ba2dc",
+    "path": "simpleqa_verified.csv",
+    "sha256": "b5db21155444763543fe31b67e7cf28ce2bb225742a5b889421c5f182e2f92f5",
+    "license": "MIT"
+  },
+  "samples": [
+    {
+      "original_index": 710,
+      "problem": "What year did Cornelia Parker have her first solo museum exhibition?",
+      "answer": "2000",
+      "topic": "Art",
+      "answer_type": "Date"
+    },
+    {
+      "original_index": 4277,
+      "problem": "In what year did Leo Tolstoy come to Ilya Repin's studio to introduce himself?",
+      "answer": "1880",
+      "topic": "Art",
+      "answer_type": "Date"
+    },
+    {
+      "original_index": 3597,
+      "problem": "What is the name of the book Cindy Sherman published in 2007?",
+      "answer": "A Play of Selves",
+      "topic": "Art",
+      "answer_type": "Other"
+    },
+    {
+      "original_index": 2947,
+      "problem": "What is the third-tallest mountain in Romania?",
+      "answer": "Viștea Mare",
+      "topic": "Geography",
+      "answer_type": "Place"
+    },
+    {
+      "original_index": 4276,
+      "problem": "How many countries border Nigeria?",
+      "answer": "4",
+      "topic": "Geography",
+      "answer_type": "Number"
+    },
+    {
+      "original_index": 3193,
+      "problem": "According to the 2011 census of India, after Hindi, which is the second fastest growing language of India, followed by Meitei (Manipuri) in third place and Bengali in fourth place?",
+      "answer": "Kashmiri",
+      "topic": "Geography",
+      "answer_type": "Other"
+    },
+    {
+      "original_index": 1181,
+      "problem": "In the spring of which year did Henry Martin Nevius join the law office of future U.S. Secretary of War Russell A. Alger?",
+      "answer": "1861",
+      "topic": "History",
+      "answer_type": "Date"
+    },
+    {
+      "original_index": 3902,
+      "problem": "In what year was Ben Bogard ordained as a Baptist minister?",
+      "answer": "1887",
+      "topic": "History",
+      "answer_type": "Date"
+    },
+    {
+      "original_index": 1228,
+      "problem": "In what year did Edward Baker Jelks earn a Ph.D. in archaeology?",
+      "answer": "1965",
+      "topic": "History",
+      "answer_type": "Date"
+    },
+    {
+      "original_index": 1994,
+      "problem": "How many tracks are there on the album Memeza by Brenda Fassie?",
+      "answer": "8",
+      "topic": "Music",
+      "answer_type": "Number"
+    },
+    {
+      "original_index": 1661,
+      "problem": "What record label produced Avenger's 1985 EP containing the song \"Down to the Bone\"?",
+      "answer": "Wishbone Records",
+      "topic": "Music",
+      "answer_type": "Other"
+    },
+    {
+      "original_index": 752,
+      "problem": "What is the name of the 11th song on \"The Last Unicorn\" soundtrack album?",
+      "answer": "The Tree",
+      "topic": "Music",
+      "answer_type": "Other"
+    },
+    {
+      "original_index": 911,
+      "problem": "What is the name of the school where the Kaki Tree Project did its first planting?",
+      "answer": "Ryuhoku Elementary School.",
+      "topic": "Other",
+      "answer_type": "Place"
+    },
+    {
+      "original_index": 323,
+      "problem": "How many years was the attraction Horizons at EPCOT sponsored by General Electric?",
+      "answer": "10",
+      "topic": "Other",
+      "answer_type": "Number"
+    },
+    {
+      "original_index": 2817,
+      "problem": "Which hotel was awarded World's Leading Adventure Hotel 2022?",
+      "answer": "Pikaia Lodge",
+      "topic": "Other",
+      "answer_type": "Place"
+    },
+    {
+      "original_index": 3655,
+      "problem": "At which university did the 24th Chief Justice of India, Lalit Mohan Sharma, study B.A. Hons.?",
+      "answer": "Patna University",
+      "topic": "Politics",
+      "answer_type": "Place"
+    },
+    {
+      "original_index": 4063,
+      "problem": "Where was the first \"All-India Ijtema of Jamaat-e-Islami\" held?",
+      "answer": "Pathankot",
+      "topic": "Politics",
+      "answer_type": "Place"
+    },
+    {
+      "original_index": 1749,
+      "problem": "In what year did the U.S. Congress approve the Compact of Free Association relating to the Marshall Islands and Micronesia?",
+      "answer": "1985",
+      "topic": "Politics",
+      "answer_type": "Date"
+    },
+    {
+      "original_index": 3382,
+      "problem": "In what year did Gordon Plotkin win the ACM SIGPLAN Programming Languages Achievement Award?",
+      "answer": "2010",
+      "topic": "Science and technology",
+      "answer_type": "Date"
+    },
+    {
+      "original_index": 1972,
+      "problem": "What year were the guidelines outlining requirements for the inclusion of soluble biomarkers in osteoarthritis clinical trials published?",
+      "answer": "2015",
+      "topic": "Science and technology",
+      "answer_type": "Date"
+    },
+    {
+      "original_index": 2382,
+      "problem": "Which infraorder in the animal kingdom does the superfamily Psalidopodoidea belong to?",
+      "answer": "Caridea",
+      "topic": "Science and technology",
+      "answer_type": "Other"
+    },
+    {
+      "original_index": 477,
+      "problem": "How many shots did Inter attempt on target in the Champions League Final match between Bayern and Inter on May 23, 2010?",
+      "answer": "7",
+      "topic": "Sports",
+      "answer_type": "Number"
+    },
+    {
+      "original_index": 2558,
+      "problem": "Which football team won the first and only ELFA Challenge Cup competition in 1922?",
+      "answer": "Stoke Ladies",
+      "topic": "Sports",
+      "answer_type": "Other"
+    },
+    {
+      "original_index": 213,
+      "problem": "Which TV station did Belva Davis make her debut on?",
+      "answer": "KTVU",
+      "topic": "TV shows",
+      "answer_type": "Other"
+    }
+  ]
+}
