@@ -9,6 +9,8 @@ with native CUDA 13.2 support. The RunPod test host uses driver `595.112.07`.
 NVIDIA ships `595.58.03` with CUDA 13.2 Update 1. [CUDA release notes](https://docs.nvidia.com/cuda/pdf/CUDA_Toolkit_Release_Notes.pdf) · [Docker Compose GPU setup](https://docs.docker.com/compose/how-tos/gpu-support/)
 The build needs enough disk for the base image, engine compilation, checkpoints,
 and caches, and several CPU cores. Reduce `INKLING_BUILD_JOBS` on memory-limited hosts.
+See [RunPod image verification](RUNPOD.md) for testing a Docker-built image in
+an existing GPU pod.
 
 ```sh
 docker compose up -d --build
