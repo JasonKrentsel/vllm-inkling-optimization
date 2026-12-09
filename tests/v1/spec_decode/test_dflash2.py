@@ -10,6 +10,7 @@ import torch
 from vllm.model_executor.layers.logits_processor import LogitsProcessor
 from vllm.model_executor.layers.vocab_parallel_embedding import ParallelLMHead
 from vllm.model_executor.models.qwen3_dflash2 import (
+    CandidateSelector,
     _grouped_conv,
     _score_edges,
     _score_edges_reference,
@@ -973,6 +974,31 @@ def test_score_edges_keeps_out_of_vocabulary_anchors_in_range():
 
 
 _EMBEDDING = "vllm.model_executor.layers.vocab_parallel_embedding"
+
+
+def test_selector_softcaps_after_adding_edge_logits(dist_init, default_vllm_config):
+    selector = CandidateSelector(
+        hidden_size=1,
+        vocab_size=2,
+        rank=1,
+        top_k=2,
+        params_dtype=torch.float32,
+        prefix="test_selector",
+        soft_cap=2.0,
+    )
+    with torch.no_grad():
+        selector.predecessor_codebook.fill_(1)
+        selector.successor_codebook.copy_(torch.tensor([[3.0], [-3.0]]))
+        selector.hidden_projection.weight.fill_(1)
+
+    candidate_ids = torch.tensor([[[0, 1]]])
+    unary_logits = torch.tensor([[[4.0, 2.0]]])
+    scores = selector(
+        candidate_ids, unary_logits, torch.ones(1, 1, 1), torch.tensor([0])
+    )
+
+    corrected = torch.tensor([[[[7.0, -1.0], [7.0, -1.0]]]])
+    torch.testing.assert_close(scores, 2.0 * torch.tanh(corrected / 2.0))
 
 
 def test_top_k_tokens_stay_in_the_processor_vocabulary(default_vllm_config):

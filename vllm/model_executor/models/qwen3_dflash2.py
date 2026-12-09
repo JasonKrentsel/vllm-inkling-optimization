@@ -474,9 +474,11 @@ class CandidateSelector(nn.Module):
         top_k: int,
         params_dtype: torch.dtype,
         prefix: str,
+        soft_cap: float | None = None,
     ) -> None:
         super().__init__()
         self.top_k = top_k
+        self.soft_cap = soft_cap
         self.predecessor_codebook = nn.Parameter(
             torch.empty(vocab_size, rank, dtype=params_dtype), requires_grad=False
         )
@@ -501,7 +503,7 @@ class CandidateSelector(nn.Module):
         anchor_token_ids: torch.Tensor,
     ) -> torch.Tensor:
         hidden = self.hidden_projection(hidden_states)
-        return _score_edges(
+        scores = _score_edges(
             self.predecessor_codebook,
             self.successor_codebook,
             candidate_ids,
@@ -510,6 +512,9 @@ class CandidateSelector(nn.Module):
             anchor_token_ids,
             self.top_k,
         )
+        if self.soft_cap is not None:
+            scores = self.soft_cap * torch.tanh(scores / self.soft_cap)
+        return scores
 
 
 class DFlash2Qwen3Model(DFlashQwen3Model):
@@ -528,9 +533,14 @@ class DFlash2Qwen3Model(DFlashQwen3Model):
             prefix=prefix,
         )
         draft_config = self.config.dflash_config
+        self.input_embedding_norm: nn.Module | None = None
         self.input_embedding_scale = float(
             draft_config.get("input_embedding_scale", 1.0)
         )
+        softcap_mode = draft_config.get("selector_softcap_mode", "before_correction")
+        if softcap_mode not in ("before_correction", "after_correction"):
+            raise ValueError(f"Unsupported selector_softcap_mode: {softcap_mode!r}")
+        softcap = float(draft_config.get("final_logit_softcapping") or 0.0)
         # Without its own tag the selector shares the draft head's compile cache.
         with set_model_tag("dflash2_candidate_selector"):
             self.candidate_selector = CandidateSelector(
@@ -540,10 +550,16 @@ class DFlash2Qwen3Model(DFlashQwen3Model):
                 top_k=int(draft_config["selector_top_k"]),
                 params_dtype=vllm_config.model_config.dtype,
                 prefix=maybe_prefix(prefix, "candidate_selector"),
+                soft_cap=softcap
+                if softcap_mode == "after_correction" and softcap > 0
+                else None,
             )
 
     def embed_input_ids(self, input_ids: torch.Tensor) -> torch.Tensor:
-        return super().embed_input_ids(input_ids) * self.input_embedding_scale
+        embeds = super().embed_input_ids(input_ids)
+        if self.input_embedding_norm is not None:
+            embeds = self.input_embedding_norm(embeds)
+        return embeds * self.input_embedding_scale
 
 
 class DFlash2Qwen3ForCausalLM(DFlashQwen3ForCausalLM):
@@ -561,7 +577,9 @@ class DFlash2Qwen3ForCausalLM(DFlashQwen3ForCausalLM):
         self.candidate_logits_processor = LogitsProcessor(
             min(vllm_config.model_config.get_vocab_size(), self.config.vocab_size),
             scale=float(draft_config.get("output_multiplier", 1.0)),
-            soft_cap=softcap if softcap > 0 else None,
+            soft_cap=softcap
+            if softcap > 0 and self.model.candidate_selector.soft_cap is None
+            else None,
         )
 
     def compute_candidates(

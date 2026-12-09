@@ -4,6 +4,7 @@
 from typing import Any
 
 import torch
+from torch import nn
 
 from vllm.config import VllmConfig
 from vllm.config.compilation import CUDAGraphMode
@@ -204,6 +205,19 @@ class DFlash2Speculator(DFlashSpeculator):
         self.candidate_sampler = CandidateSampler(
             self.max_num_reqs, self.num_speculative_steps, self.top_k, device
         )
+
+    def load_draft_model(
+        self, target_model: nn.Module, target_attn_layer_names: set[str]
+    ) -> nn.Module:
+        draft_model = super().load_draft_model(target_model, target_attn_layer_names)
+        if self.vllm_config.model_config.hf_config.model_type == "inkling2_loop":
+            from vllm.model_executor.models.qwen3_dflash2 import DFlash2Qwen3ForCausalLM
+
+            assert isinstance(draft_model, DFlash2Qwen3ForCausalLM)
+            # The existing loader shares the token table. The drafter was also
+            # trained on the target's normalized anchor and mask embeddings.
+            draft_model.model.input_embedding_norm = target_model.model.embed_norm
+        return draft_model
 
     def draft_logits_spec(self, vllm_config: VllmConfig) -> tuple[torch.dtype, float]:
         # fp32 so the walk and the rejection that checks it read the same

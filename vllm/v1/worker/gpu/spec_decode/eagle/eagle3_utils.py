@@ -84,8 +84,25 @@ def get_eagle3_aux_layers_from_config(
     if not layer_ids:
         dflash_config = getattr(hf_config, "dflash_config", None)
         if dflash_config and isinstance(dflash_config, dict):
-            # Add 1 to convert DFlash's aux layer id semantics
-            layer_ids = [i + 1 for i in (dflash_config.get("target_layer_ids") or [])]
+            draft_layer_ids = dflash_config.get("target_layer_ids") or []
+            target = getattr(spec_config, "target_model_config", None)
+            if target is not None and target.hf_config.model_type == "inkling2_loop":
+                # Inkling indexes loop visits and includes the final norm.
+                num_visits = target.hf_text_config.num_layer_visits
+                if (
+                    len(draft_layer_ids) < 2
+                    or draft_layer_ids != sorted(set(draft_layer_ids))
+                    or draft_layer_ids[0] < 0
+                    or draft_layer_ids[-1] != num_visits
+                ):
+                    raise ValueError(
+                        "Inkling DFlash target_layer_ids must be sorted layer "
+                        "visits ending at the final norm"
+                    )
+                layer_ids = draft_layer_ids
+            else:
+                # Add 1 to convert DFlash's aux layer id semantics.
+                layer_ids = [i + 1 for i in draft_layer_ids]
     if not layer_ids:
         dspark_layer_ids = getattr(hf_config, "dspark_target_layer_ids", None)
         if dspark_layer_ids:
