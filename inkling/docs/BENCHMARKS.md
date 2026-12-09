@@ -121,6 +121,32 @@ completing the 706-token response in 3.05 s. DSpark took 3.70 s and the stock
 DFlash2 control took 8.29 s for that fixture. These are single image runs.
 The fixed-output text results describe the synthetic screen only.
 
+Seven draft positions led the fixed-output screen against three and five at
+all six measured shapes. The draft is trained with blocks of eight, which
+include the anchor token. Depths of nine and eleven are beyond that verified
+block setup.
+
+| Input tokens | Streams | k=3 decode tok/s | k=5 decode tok/s | k=7 decode tok/s |
+| ---: | ---: | ---: | ---: | ---: |
+| 1,024 | 1 | 374.30 | 494.04 | 615.19 |
+| 1,024 | 16 | 1,333.52 | 2,441.53 | 2,928.74 |
+| 16,384 | 16 | 529.70 | 567.55 | 612.52 |
+
+At 16,384 input tokens per request, all 16 decode streams overlapped in each
+of three measured batches for the baseline, native DSpark, and patched k=7
+DFlash2. That is a measured lower bound of 262,144 simultaneous input tokens,
+plus ongoing generation. Those batches had zero prefix hits and scheduler
+preemptions. The minimum time with all streams emitting tokens was 10.125 s
+for the baseline, 1.311 s for DSpark, and 1.158 s for patched DFlash2.
+
+Draft acceptance by position in those 16K, 16-stream batches divides each
+position's accepted count by its verified count, summed over the repeats.
+
+| Drafter | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| DSpark k=7 | 91.8% | 84.9% | 80.2% | 73.8% | 66.1% | 56.2% | 45.2% |
+| Patched DFlash2 k=7 | 95.8% | 93.2% | 90.4% | 88.3% | 87.2% | 86.2% | 85.5% |
+
 ## External reference
 
 The [Hugging Face hillclimb](https://huggingface.co/blog/inkling-2-mini-inference-hillclimb)

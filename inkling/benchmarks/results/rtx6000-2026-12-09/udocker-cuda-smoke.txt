@@ -1,0 +1,2 @@
+NVIDIA RTX PRO 6000 Blackwell Server Edition SM 12.0, kernel result=42
+ executing: cuda-smoke

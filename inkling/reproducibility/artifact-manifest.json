@@ -12,6 +12,8 @@
       "torch": "2.14.0+cu132",
       "triton": "3.8.0",
       "flashinfer_python": "0.7.6.post1",
+      "flashinfer_cubin": "0.7.6.post1",
+      "flashinfer_jit_cache_sm120f": "0.7.6.post1+cu130",
       "transformers": "5.25.1",
       "tokenizers": "0.23.3",
       "huggingface_hub": "2.6.0",
@@ -20,6 +22,8 @@
     "archive_method": "Preserve the selected manifest and all layers in an OCI archive or immutable registry."
   },
   "input_manifests": {
+    "bundled_python_packages": "runtime-packages.txt",
+    "bundled_os_packages": "os-packages.txt",
     "additional_build_wheels": "build-wheel-lock.txt",
     "cuda_source_archives": "build-source-manifest.json",
     "model_configuration_and_weights": "model-manifest.json"

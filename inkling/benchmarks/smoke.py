@@ -98,14 +98,16 @@ def reasoning_valid(message):
     )
 
 
-def tool_valid(message):
+def tool_valid(message, *colors):
     calls = message.get("tool_calls") or []
-    if len(calls) != 1:
+    if len(calls) != len(colors) or len({call["id"] for call in calls}) != len(colors):
         return False
-    function = calls[0]["function"]
-    return function["name"] == "record_observation" and json.loads(
-        function["arguments"]
-    ) == {"color": "red"}
+    functions = [call["function"] for call in calls]
+    return all(
+        function["name"] == "record_observation"
+        and json.loads(function["arguments"]) == {"color": color}
+        for function, color in zip(functions, colors, strict=True)
+    )
 
 
 def json_valid(message):
@@ -131,6 +133,19 @@ def cases(filler_paragraphs):
         "properties": properties,
         "required": ["color"],
         "additionalProperties": False,
+    }
+    tool_options = {
+        "tools": [
+            {
+                "type": "function",
+                "function": {
+                    "name": "record_observation",
+                    "description": "Record a color observed in the image",
+                    "parameters": schema,
+                },
+            }
+        ],
+        "tool_choice": "auto",
     }
     return [
         (
@@ -206,20 +221,20 @@ def cases(filler_paragraphs):
                 "Supply the lowercase English color name in the color argument.",
                 red,
             ),
-            tool_valid,
-            {
-                "tools": [
-                    {
-                        "type": "function",
-                        "function": {
-                            "name": "record_observation",
-                            "description": "Record a color observed in the image",
-                            "parameters": schema,
-                        },
-                    }
-                ],
-                "tool_choice": "auto",
-            },
+            lambda answer: tool_valid(answer, "red"),
+            tool_options,
+        ),
+        (
+            "parallel-image-tools",
+            messages(
+                "Call record_observation twice in this response, once for each "
+                "image in image order. Use the exact lowercase color for each "
+                "rectangle. Make both calls before responding with prose.",
+                red,
+                blue,
+            ),
+            lambda answer: tool_valid(answer, "red", "blue"),
+            {**tool_options, "parallel_tool_calls": True},
         ),
         (
             "image-schema",
