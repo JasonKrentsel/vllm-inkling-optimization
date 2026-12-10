@@ -1,0 +1,17 @@
+{
+  "source_revision": "3bf5187b7b85058894136066ced898af6601d0e2",
+  "verified_package_files": {
+    "vllm/model_executor/models/qwen3_dflash2.py": {
+      "raw_sha256": "5b72124a3e078a028feae4a66ade71d0ae264db17496bf43e7d869b944eac254",
+      "lf_normalized_sha256": "7d6329445b2598c765f91c11318621353b478f303c03a5b6cd646fcbeb827614"
+    },
+    "vllm/v1/worker/gpu/spec_decode/dflash2/speculator.py": {
+      "raw_sha256": "3ae44abc0198893fdc90ed4a95cc790f279a90314d1f2efb215b94cb225f7db0",
+      "lf_normalized_sha256": "714ffd26aca3dd77ddd3560c13510d89d6d0a46017471ee83d2074ccc95d0ee1"
+    },
+    "vllm/v1/worker/gpu/spec_decode/eagle/eagle3_utils.py": {
+      "raw_sha256": "66529acdc93ef2d0a6899a67071a51611051341b515cb4e115dd8f007f4b3d2e",
+      "lf_normalized_sha256": "bfee26eb0a3722c23a1d9fe45cbffc149d0dbdf178efdfdcd264017e8953455f"
+    }
+  }
+}

@@ -324,6 +324,40 @@ native extensions. See [the wheel check](../benchmarks/results/rtx6000-2026-12-0
 That native build retained the bundled FlashAttention 3 extension. The clean
 Docker build selects the SM120-only package variant and omits it.
 
+The independent GitHub checkout built Docker image config
+`sha256:e63bb88224e17a7ea0c35e92952fdc232582661545cf85225653b355394790e0`
+from commit `3bf5187b7b85058894136066ced898af6601d0e2`. Its installed wheel SHA-256
+is `2dd34a2638a337a49fb743ffef42653cfb74fb2e31e690af1d9285758bf40ddf`.
+The packaged wheel contained FlashAttention 2 and omitted FlashAttention 3.
+The three packaged DFlash2 modules matched Git after normalizing Windows
+checkout line endings. The [source verification record](../benchmarks/results/rtx6000-2026-12-09/docker-source-files.json)
+includes the raw and normalized file hashes.
+
+## Experimental CTA planner bucketing
+
+This A/B used eager execution, BF16 KV, one request at a time, and no
+speculation. Each variant served the same eight distinct prompt lengths
+twice with separate fresh Triton and Inductor caches. All 32 requests
+completed without prefix hits. The bucketed arm substituted the planner
+logic from the upstream change in a source copy of the release runtime.
+[vLLM CTA planner change](https://github.com/vllm-project/vllm/pull/69288)
+
+| Measurement | Exact planner | Power-of-two buckets |
+| --- | ---: | ---: |
+| First-pass median TTFT | 3.192 s | 0.262 s |
+| First-pass p95 TTFT | 10.939 s | 11.065 s |
+| First-pass weighted prefill | 729 tok/s | 1,356 tok/s |
+| Immediate-repeat median TTFT | 0.149 s | 0.154 s |
+| Immediate-repeat weighted prefill | 22,143 tok/s | 22,168 tok/s |
+| Peak sampled GPU memory | 82,013 MiB | 80,941 MiB |
+
+The 1,001-token shape triggered about 14.5 seconds of initial compilation
+in both variants. Bucketing let nearby lengths reuse compiled kernels.
+It improved first-pass median latency in this sequence, while warm prefill
+and the cold tail were similar. The experimental source branch preserves
+the change for a separate image build and regression run.
+[Experimental source branch](https://github.com/JasonKrentsel/vllm-inkling-optimization/tree/inkling-cta-bucket)
+
 ## External reference
 
 The [Hugging Face hillclimb](https://huggingface.co/blog/inkling-2-mini-inference-hillclimb)
