@@ -60,6 +60,35 @@ the generated name with `udocker create` and continue with the P2 and NVIDIA
 setup in step 4. Keep enough free disk for the missing blobs and the
 container filesystem created by uDocker.
 
+### Expose the P2 CUDA library paths
+
+Use the archived model store documented in [REPRODUCIBILITY.md](REPRODUCIBILITY.md).
+The P2 launch needs an explicit CUDA driver directory for Triton's first
+vision kernel. The path aliases let libraries using `/proc/self/maps`
+reopen the host paths recorded by PRoot. Resolve those aliases for your
+created container.
+
+```sh
+container=inkling-test
+root=$(readlink -f "$UDOCKER_DIR/containers/$container/ROOT")
+packages="$root/usr/local/lib/python3.14/dist-packages"
+driver="$root/usr/lib/x86_64-linux-gnu"
+models=/workspace/verified-models
+cache=/workspace/inkling-cache
+mkdir -p "$cache"
+udocker --allow-root run \
+  --volume="$models:/models" --volume="$cache:/cache" --volume=/dev/shm:/dev/shm \
+  --volume="$packages:$packages" --volume="$driver:$driver" \
+  --env=TRITON_LIBCUDA_PATH=/usr/lib/x86_64-linux-gnu \
+  --env=INKLING_OFFLINE=1 --env=INKLING_SPEC_METHOD=dspark \
+  --env=VLLM_CACHE_ROOT=/cache/vllm --env=TRITON_CACHE_DIR=/cache/triton \
+  --env=TORCHINDUCTOR_CACHE_DIR=/cache/torchinductor "$container"
+```
+
+Set `INKLING_SPEC_METHOD=dflash2` to use the pinned DFlash2 draft. Keep the
+test port private on RunPod. The Compose deployment binds its published
+port to loopback by default.
+
 The pod's confinement allows image entrypoint, inference, and GPU tests with
 uDocker. Docker Compose startup, Docker networking, restart policy, and
 volume orchestration require a Docker host. Performance comparisons in the

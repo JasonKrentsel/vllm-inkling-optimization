@@ -82,6 +82,17 @@ An archive restores the exact tested image bytes. Rebuilding from pinned
 inputs preserves dependency identity. Compiler output, archive timestamps,
 and source checkout line endings can still affect that rebuild's bytes.
 
+To restore the archived serving image, verify its SHA-256 against the export
+record and load it on the Docker host. Use the Compose service's image name
+and the root of the saved model archive.
+
+```sh
+docker image load -i /path/to/inkling-archive/image-final/inkling-vllm-sm120.tar
+docker image tag inkling-vllm:sm120-3bf5187b7b85 inkling-vllm:local
+INKLING_OFFLINE=1 INKLING_MODEL_STORAGE=/path/to/inkling-archive/models \
+  docker compose up -d --no-build
+```
+
 ## Update upstream deliberately
 
 Keep prior verified tags. Fetch upstream explicitly and integrate onto a new branch. Reaudit CMake downloads and the dependency and model manifests before building. Run the endpoint regression suite and benchmark the resulting image on the RTX PRO 6000. Move the default branch only after the clean-clone build and validation pass.

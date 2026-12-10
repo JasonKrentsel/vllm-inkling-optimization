@@ -23,6 +23,25 @@
 GPU samples, output usage, server metrics, and the exact model responses from
 the multimodal checks.
 
+## Fixed-output screening comparison
+
+These screens used the official mixed NVFP4/MXFP8 target, a BF16 vision
+encoder, BF16 KV, and 262,144 total tokens per request. Decode columns are
+aggregate output tokens per second for 1,024-token synthetic inputs and
+512-token continuations. Prefill uses 16,384-token inputs at one stream.
+Use the sampled chat comparisons for expected interactive throughput.
+
+| vLLM configuration | 1 stream | 8 streams | 16 streams | Prefill tok/s | Shared KV | Vision fixtures |
+| --- | ---: | ---: | ---: | ---: | --- | ---: |
+| Stock, no speculation | 153.99 | 668.64 | 973.43 | 22,914 | 60.46 GiB / 675,341 tokens | 12/12 |
+| Native DSpark k=7 | 571.95 | 1,846.76 | 2,465.42 | 22,844 | 59.34 GiB / 581,294 tokens | 12/12 |
+| Patched DFlash2 k=7 | 615.19 | 2,106.92 | 2,928.74 | 22,840 | 58.88 GiB / 636,536 tokens | 12/12 |
+
+Patched DFlash2 led the fixed-output screen, with 4.00× the stock
+single-stream rate and 3.01× the 16-stream rate. Startup KV estimates
+account for differing cache groups. The long-context tests measure actual
+decode overlap at populated lengths.
+
 ## Stock control, BF16 KV, speculation disabled
 
 The server used 0.85 GPU-memory utilization, a 262,144 total token limit,
@@ -120,6 +139,24 @@ byte, as did DSpark. DFlash2 accepted 459 of 1,729 draft tokens (26.5%),
 completing the 706-token response in 3.05 s. DSpark took 3.70 s and the stock
 DFlash2 control took 8.29 s for that fixture. These are single image runs.
 The fixed-output text results describe the synthetic screen only.
+
+The same screen measured two separate image fixtures. The isolated fixture
+used 142 input tokens and returned 706 output tokens in each arm. The short
+streaming fixture used 119 input tokens and returned 44 output tokens. Its
+TTFT is the first reasoning or answer delta.
+
+| Runtime | Isolated image wall time | Isolated accepts / drafts | Short image streaming TTFT | Short image wall time |
+| --- | ---: | ---: | ---: | ---: |
+| No speculation | 9.834 s | — | 2,365 ms | 2,625 ms |
+| Native DSpark k=7 | 3.695 s | 415 / 2,044 | 40 ms | 179 ms |
+| Stock generic DFlash2 k=7 | 8.289 s | 0 / 4,935 | 47 ms | 510 ms |
+| Patched DFlash2 k=7 | 3.053 s | 459 / 1,729 | 41 ms | 177 ms |
+
+These are single-sample API measurements. The short image recurs earlier
+in the suite, and startup and cache state differed between arms. Its
+baseline TTFT was an outlier. The fixture captures end-to-end behavior
+including preprocessing, encoding, prefill, and decode. It provides no
+isolated image-encoder latency estimate.
 
 Seven draft positions led the fixed-output screen against three and five at
 all six measured shapes. The draft is trained with blocks of eight, which
@@ -305,6 +342,49 @@ overlapped for 3.86 s and hit 522,112 of 522,240 prompt tokens. Its p95 TTFT
 fell from 57.76 s uncached to 0.473 s after priming. The earlier fixed
 scheduler capacity run used 256 output tokens, so its decode overlap is a
 separate workload result.
+
+## Throughput at up to 64 concurrent requests
+
+Both profiles used 262,144 total tokens per request, BF16 target KV, a
+64-sequence scheduling ceiling, and an 8,192-token prefill budget. The
+adaptive DSpark run used 0.93 GPU-memory utilization and a 7/4/0 draft
+schedule. No-speculation used 0.95 GPU-memory utilization. The sampled
+chat templates produced actual inputs of about 771 and 2,913 tokens.
+Every request used the 768-token output budget. Medians use three batches
+per case.
+
+| Actual input | Arrivals | Adaptive DSpark decode tok/s | No-spec decode tok/s | Adaptive p95 completion | No-spec p95 completion |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 771 | 16 | 1,281.10 | 955.07 | 9.76 s | 13.03 s |
+| 771 | 32 | 1,920.07 | 1,392.44 | 12.98 s | 17.79 s |
+| 771 | 64 | 1,980.36 | 2,013.27 | 24.97 s | 24.60 s |
+| 2,913 | 16 | 1,094.96 | 830.89 | 11.47 s | 15.02 s |
+| 2,913 | 32 | 1,317.46 | 998.25 | 18.79 s | 24.83 s |
+| 2,913 | 64 | 1,502.71 | 1,508.72 | 32.89 s | 32.82 s |
+
+Both profiles completed 726/726 requests across 30 measured batches each,
+with full observed decode overlap and zero scheduler preemptions.
+At 64 arrivals, no speculation had median p95 TTFT of 2.05 s for the 771-token
+inputs and 7.66 s for the 2,913-token inputs. Adaptive DSpark measured
+2.30 s and 7.74 s respectively. Median p95 estimated inter-token latency
+was 32 ms and 35 ms for both methods in those cases. Sampled peak memory
+at 64 arrivals was 89,515 MiB with adaptive DSpark and 92,427 MiB with no
+speculation. Startup KV estimates were 66.76 GiB and 644,544 logical tokens
+for adaptive DSpark, and 69.92 GiB and 781,851 logical tokens for no speculation.
+
+The `high-throughput.env` profile uses the no-speculation settings for a
+sustained 64-arrival workload. Adaptive DSpark was faster in every measured
+case with 1–32 arrivals, gaining 32–38% at 16 and 32. The tested adaptive
+vLLM configuration uses the following speculative config with the same
+context, batch budget, and scheduling ceiling as the throughput profile,
+and adjusts `--gpu-memory-utilization` to `0.93`.
+
+```json
+{"method":"dspark","num_speculative_tokens":7,"draft_sample_method":"probabilistic","num_speculative_tokens_per_batch_size":[[1,8,7],[9,32,4],[33,64,0]]}
+```
+
+The settings changed together, so this comparison measures two complete
+profiles. The baseline's memory fraction is appropriate for a dedicated GPU.
 
 ## Optional FP8 target KV
 
