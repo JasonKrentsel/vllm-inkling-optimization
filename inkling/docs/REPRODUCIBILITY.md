@@ -57,6 +57,31 @@ the build checks the pinned hashes from either location. The build extracts
 the headers into a private include directory. The pinned runtime already
 supplies the matching shared libraries.
 
+## Clean-clone image and archived output
+
+An independent GitHub checkout of
+`3bf5187b7b85058894136066ced898af6601d0e2` built the Linux AMD64 image with
+Docker Compose, using the compiled wheel from that checkout. The
+[image export record](../benchmarks/results/rtx6000-2026-12-09/docker-image-export.json)
+identifies the image config, OCI manifest, source revision, wheel SHA-256,
+and compressed and uncompressed archive hashes. Set
+`INKLING_SOURCE_REVISION` to the checkout's full Git SHA when building an
+image you plan to preserve. The release can include later reports and
+Compose profiles. The image build record tracks the source revision that
+produced the archived image.
+
+The project workspace's sibling `inkling-archive/` directory holds the
+verified base OCI layout in `base-oci/`, the 14 source bundles in
+`sources/`, the four build wheels in `wheels/`, the two system packages
+in `system/`, the two pinned model snapshots in `models/`, and the
+exported serving image in `image-final/`. Keep this directory in backed-up
+storage you control to retain access if an external service removes a
+dependency.
+
+An archive restores the exact tested image bytes. Rebuilding from pinned
+inputs preserves dependency identity. Compiler output, archive timestamps,
+and source checkout line endings can still affect that rebuild's bytes.
+
 ## Update upstream deliberately
 
 Keep prior verified tags. Fetch upstream explicitly and integrate onto a new branch. Reaudit CMake downloads and the dependency and model manifests before building. Run the endpoint regression suite and benchmark the resulting image on the RTX PRO 6000. Move the default branch only after the clean-clone build and validation pass.

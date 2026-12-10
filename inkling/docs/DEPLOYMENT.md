@@ -62,15 +62,47 @@ docker compose --env-file inkling/configs/long-context-fp8.env up -d
 ```sh
 # Omit --expect-speculation for the no-speculation control.
 python inkling/benchmarks/smoke.py --expect-speculation --output smoke.json
+```
+
+Use these curl examples with the local default endpoint. Add an
+`Authorization: Bearer` header if the server has an API key.
+
+```sh
+chat() {
+  curl -fsS http://localhost:8000/v1/chat/completions \
+    -H 'Content-Type: application/json' --data-binary @-
+}
+
+printf '%s' '{"model":"inkling","messages":[{"role":"user","content":"Write one sentence about Saturn."}]}' | chat
 
 # Streaming, including reasoning deltas when the model emits them.
 curl -sSN http://localhost:8000/v1/chat/completions \
   -H 'Content-Type: application/json' \
   -d '{"model":"inkling","stream":true,"messages":[{"role":"user","content":"Why do eclipses occur?"}]}'
+
+# The same endpoint returns the parsed reasoning field in a non-streaming response.
+printf '%s' '{"model":"inkling","reasoning_effort":"low","messages":[{"role":"user","content":"How many diagonals does a hexagon have?"}]}' | chat
+
+{ printf '%s' '{"model":"inkling","messages":[{"role":"user","content":[{"type":"text","text":"Describe this image."},{"type":"image_url","image_url":{"url":"data:image/png;base64,'
+  base64 -w0 sample.png
+  printf '%s' '"}}]}]}'
+} | chat
+
+chat <<'JSON'
+{"model":"inkling","messages":[{"role":"user","content":"Use the weather tool for Seattle."}],"tool_choice":"auto","tools":[{"type":"function","function":{"name":"weather","description":"Get city weather.","parameters":{"type":"object","properties":{"city":{"type":"string"}},"required":["city"]}}}]}
+JSON
+
+chat <<'JSON'
+{"model":"inkling","messages":[{"role":"user","content":"What is 6 times 7?"}],"response_format":{"type":"json_schema","json_schema":{"name":"answer","schema":{"type":"object","properties":{"answer":{"type":"integer"}},"required":["answer"],"additionalProperties":false},"strict":true}}}
+JSON
+
+for city in Seattle Boston; do
+  printf '{"model":"inkling","messages":[{"role":"user","content":"Describe the climate in %s."}]}' "$city" | chat &
+done
+wait
 ```
 
-Use an authorization header when the server has an API key. The Python example
-below uses the standard library and expects the local model endpoint.
+The Python example uses the standard library and expects the local model endpoint.
 
 ```python
 import base64
@@ -86,20 +118,31 @@ if key := os.environ.get("VLLM_API_KEY"):
     headers["Authorization"] = f"Bearer {key}"
 
 
-def call(content, **options):
+def request_for(content, **options):
     payload = {
         "model": "inkling",
         "messages": [{"role": "user", "content": content}],
         **options,
     }
-    request = urllib.request.Request(
+    return urllib.request.Request(
         url, json.dumps(payload).encode(), headers, method="POST"
     )
-    with urllib.request.urlopen(request, timeout=300) as response:
+
+
+def call(content, **options):
+    with urllib.request.urlopen(request_for(content, **options), timeout=300) as response:
         return json.load(response)["choices"][0]["message"]
 
 
 print(call("Write one sentence about Saturn."))
+print(call("How many diagonals does a hexagon have?", reasoning_effort="low").get("reasoning"))
+
+with urllib.request.urlopen(request_for("Why do eclipses occur?", stream=True), timeout=300) as response:
+    for line in response:
+        if line.startswith(b"data: ") and line.strip() != b"data: [DONE]":
+            event = json.loads(line[6:])
+            for choice in event["choices"]:
+                print(choice["delta"])
 
 # Point this at one of your PNGs to exercise native vision.
 image = base64.b64encode(Path("sample.png").read_bytes()).decode()

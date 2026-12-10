@@ -33,6 +33,33 @@ SHA-256 was `8a70c2b444d45eee07967967f34a0c874e24fdd371e6810863db9bb00971e4f0`.
    The CLI accepts `--allow-root` before the subcommand when the outer pod
    runs as UID 0. [uDocker GPU and execution modes](https://indigo-dc.github.io/udocker/user_manual.html#327-setup)
 
+### Recover a partial uDocker 1.3.17 import
+
+An image may reference the same OCI layer digest more than once. uDocker
+1.3.17 moves the extracted blob into its store on the first occurrence.
+When it reaches the same digest again, it can return `[]` without writing
+the image's layer order. The partially loaded generated repository and tag
+remain in the store.
+
+Wait for `udocker load` to finish. Use the already verified, uncompressed
+Docker save archive, the same uDocker store, and the generated repository and
+tag from `udocker images`. Supply the OCI image manifest digest from the
+relevant descriptor in the archive's `index.json`. The manifest digest and the
+SHA-256 of the archive file identify different artifacts.
+
+```sh
+python3 inkling/scripts/recover_udocker_oci.py \
+  /path/to/inkling-vllm-sm120.tar "$UDOCKER_DIR" \
+  GENERATED_REPOSITORY:TAG sha256:MANIFEST_DIGEST
+```
+
+The recovery verifies the manifest, the imported image config, and the
+SHA-256 of each layer. It restores only missing blobs from the archive and
+retains repeated references in their original order. After recovery, use
+the generated name with `udocker create` and continue with the P2 and NVIDIA
+setup in step 4. Keep enough free disk for the missing blobs and the
+container filesystem created by uDocker.
+
 The pod's confinement allows image entrypoint, inference, and GPU tests with
 uDocker. Docker Compose startup, Docker networking, restart policy, and
 volume orchestration require a Docker host. Performance comparisons in the

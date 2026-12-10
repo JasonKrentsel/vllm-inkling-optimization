@@ -1,0 +1,13 @@
+{
+  "source_revision": "3bf5187b7b85058894136066ced898af6601d0e2",
+  "image_tag": "inkling-vllm:sm120-3bf5187b7b85",
+  "image_config": "sha256:e63bb88224e17a7ea0c35e92952fdc232582661545cf85225653b355394790e0",
+  "wheel_sha256": "2dd34a2638a337a49fb743ffef42653cfb74fb2e31e690af1d9285758bf40ddf",
+  "archive_manifests": [
+    "sha256:e7bd6c00655ca5c7eb7c84a41759463c20dfb91ad509ac86a153655a6f59c8ca"
+  ],
+  "archive_bytes": 27105529344,
+  "archive_sha256": "90f35e2d7b53b5b6c47b51869ae9c3337ab1638104cc4c32cdbd087ad5b8f152",
+  "compressed_archive_bytes": 8381067172,
+  "compressed_archive_sha256": "fd701b4c6a977ab2821543f72af5b1bccfd41c3fc5a56c87d6300d54a151eeb9"
+}

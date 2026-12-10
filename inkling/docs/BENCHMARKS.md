@@ -283,6 +283,29 @@ Both short bursts submitted during long decode had short-request p95 TTFT
 above eight seconds. Prompt arrival order can vary for requests submitted
 together. The overlap measures what happened during each run.
 
+### Adaptive long prefill
+
+The adaptive scheduler used `--long-prefill-token-threshold 2048` and
+`--long-prefill-token-threshold-adaptive` under the same BF16 DSpark
+profile. All 38 requests completed without preemptions. Each scheduling
+policy ran each workload once. The fixed scheduler had higher aggregate
+decode throughput and lower workload p95 completion time in all four.
+
+| Matched workload | Fixed decode tok/s | Adaptive decode tok/s | Fixed p95 completion | Adaptive p95 completion |
+| --- | ---: | ---: | ---: | ---: |
+| 256K + eight 4K | 73.32 | 49.57 | 32.22 s | 46.81 s |
+| Two 128K + four 32K | 57.65 | 49.09 | 28.36 s | 36.34 s |
+| 512K + four 4K | 14.10 | 11.85 | 90.90 s | 107.90 s |
+| Short bursts during long decode | 275.84 | 177.68 | 19.44 s | 32.38 s |
+
+For two equal 262,144-total-token requests, adaptive prefill achieved
+3.84 s of uncached decode overlap, with 261,120 input and 1,024 generated
+tokens per stream. After separately priming both inputs, the same workload
+overlapped for 3.86 s and hit 522,112 of 522,240 prompt tokens. Its p95 TTFT
+fell from 57.76 s uncached to 0.473 s after priming. The earlier fixed
+scheduler capacity run used 256 output tokens, so its decode overlap is a
+separate workload result.
+
 ## Optional FP8 target KV
 
 The FP8 screen kept the official target weights and the DSpark draft's BF16
