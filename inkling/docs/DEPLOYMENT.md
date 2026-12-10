@@ -49,6 +49,14 @@ uses the long-context profile with speculation disabled.
 INKLING_SPEC_METHOD=none docker compose --env-file inkling/configs/long-context.env up -d
 ```
 
+The optional FP8 profile keeps the DSpark draft cache in BF16 and increases
+target cache capacity. It served two independently warmed 512K prefixes at
+once. Priming those prefixes takes a full prefill. [Benchmark results](BENCHMARKS.md#optional-fp8-target-kv)
+
+```sh
+docker compose --env-file inkling/configs/long-context-fp8.env up -d
+```
+
 ## Verify the endpoint
 
 ```sh

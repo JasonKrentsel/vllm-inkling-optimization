@@ -1,0 +1,579 @@
+{
+  "schema_version": 1,
+  "model": "inkling",
+  "expect_speculation": true,
+  "filler_paragraphs": 1024,
+  "results": [
+    {
+      "case": "image-draft",
+      "passed": true,
+      "message": {
+        "role": "assistant",
+        "content": "The rectangle is a solid, saturated red field with a flat fill and no visible border, gradient, texture, or text. It is a horizontal, landscape-oriented rectangle\u2014wider than it is tall\u2014with four straight edges and right-angle corners. It sits centered on a plain white background, leaving similar white margins around it and creating a simple, high-contrast focal area.\n\nThree visual-design uses for this layout:\n- As a hero banner or cover panel: the bold red field can carry a headline, call-to-action, or product image while the white surround keeps the composition clean and focused.\n- As a card or content container: the rectangle can frame text, an image, or a form, using its solid color to separate the content from the page and establish a clear visual boundary.\n- As a brand or emphasis block: the flat red shape can act as a color-field accent, logo backdrop, or section divider, signaling importance and drawing the eye to a key message or callout.",
+        "refusal": null,
+        "audio": null,
+        "function_call": null,
+        "reasoning": "The user wants a paragraph about the rectangle in the image: color, shape, location. Then explain three uses for such a layout in visual design.\n\nNeed describe image accurately. The image shows a solid red rectangle centered horizontally? Let's inspect: white background, red rectangle occupies central area, roughly from x=110 to x=370, y=70 to y=290 in a 480x360 image. It is a horizontal landscape-oriented rectangle, wider than tall, solid bright red (maybe #ed1c24 / crimson), no border, no text. Located in the middle of the frame with white margins around, slightly centered; margins larger left/right? Actually image dimensions 480x360, rectangle from x=110 to 370 (width 260), y=70 to 290 (height 220). Center of rectangle x=240, y=180 exactly center. So centered. Aspect ratio about 1.18:1 (260x220), close to 6:5? Actually 260/220=1.18. It's landscape but not strongly.\n\nNeed write paragraph and three uses. Ensure no claim beyond image. Mention solid fill, flat, no gradient/shadow. Then uses: background/canvas for content, placeholder/card/banner, brand/color block/logo or emphasis. Need explain layout uses: e.g., hero banner, card/panel, color field/branding. Keep concise.\n\nNeed final only. No need mention unable. Ensure paragraph about rectangle. Then bullet list three uses. Could say \"The rectangle is...\" Good.\n\nNeed be careful: user asks \"Write a paragraph about the rectangle, its color, shape, and location. Then explain three uses for such a layout in a visual design.\" So final should have paragraph then three uses. Use exact color: red (bright/saturated red). Shape: horizontal rectangle, landscape orientation, four straight sides, right angles, wider than tall. Location: centered on white canvas with even margins.\n\nLet's craft with moderate detail."
+      },
+      "usage": {
+        "prompt_tokens": 142,
+        "total_tokens": 808,
+        "completion_tokens": 666,
+        "completion_tokens_details": {
+          "reasoning_tokens": 444
+        }
+      },
+      "finish_reason": "stop",
+      "elapsed_s": 3.628237118013203,
+      "speculation": {
+        "draft_steps": 281.0,
+        "draft_tokens": 1967.0,
+        "accepted_tokens": 387.0,
+        "acceptance_rate": 0.1967463141840366,
+        "mean_accepted_per_step": 1.3772241992882561,
+        "accepted_fraction_of_steps_at_position": {
+          "0": 0.6156583629893239,
+          "1": 0.33451957295373663,
+          "2": 0.20640569395017794,
+          "3": 0.10320284697508897,
+          "4": 0.05693950177935943,
+          "5": 0.042704626334519574,
+          "6": 0.017793594306049824
+        }
+      }
+    },
+    {
+      "case": "multiple-images",
+      "passed": true,
+      "message": {
+        "role": "assistant",
+        "content": "red blue",
+        "refusal": null,
+        "audio": null,
+        "function_call": null,
+        "reasoning": "The user is asking about the colors of two rectangles in image order. Looking at the images: first is red, second is blue. Need answer two words. So \"red blue\". Ensure no extra."
+      },
+      "usage": {
+        "prompt_tokens": 228,
+        "total_tokens": 281,
+        "completion_tokens": 53,
+        "completion_tokens_details": {
+          "reasoning_tokens": 44
+        }
+      },
+      "finish_reason": "stop",
+      "elapsed_s": 0.20448323502205312,
+      "speculation": {
+        "draft_steps": 13.0,
+        "draft_tokens": 91.0,
+        "accepted_tokens": 40.0,
+        "acceptance_rate": 0.43956043956043955,
+        "mean_accepted_per_step": 3.076923076923077,
+        "accepted_fraction_of_steps_at_position": {
+          "0": 0.9230769230769231,
+          "1": 0.7692307692307693,
+          "2": 0.5384615384615384,
+          "3": 0.3076923076923077,
+          "4": 0.23076923076923078,
+          "5": 0.15384615384615385,
+          "6": 0.15384615384615385
+        }
+      }
+    },
+    {
+      "case": "image-order-counterfactual",
+      "passed": true,
+      "message": {
+        "role": "assistant",
+        "content": "Blue red",
+        "refusal": null,
+        "audio": null,
+        "function_call": null,
+        "reasoning": "The user is asking about the colors of two rectangles in image order. Looking at the images: first is blue, second is red. Need answer two words. Ensure order: blue red. Could say \"Blue red\". Need no extra. But let's inspect: The prompt shows two images stacked? First image has blue rectangle, second has red rectangle. Answer: blue, red. Use two words. Final should be exactly two words maybe \"Blue red\"."
+      },
+      "usage": {
+        "prompt_tokens": 228,
+        "total_tokens": 335,
+        "completion_tokens": 107,
+        "completion_tokens_details": {
+          "reasoning_tokens": 98
+        }
+      },
+      "finish_reason": "stop",
+      "elapsed_s": 0.5360166730824858,
+      "speculation": {
+        "draft_steps": 42.0,
+        "draft_tokens": 294.0,
+        "accepted_tokens": 66.0,
+        "acceptance_rate": 0.22448979591836735,
+        "mean_accepted_per_step": 1.5714285714285714,
+        "accepted_fraction_of_steps_at_position": {
+          "0": 0.6666666666666666,
+          "1": 0.4523809523809524,
+          "2": 0.21428571428571427,
+          "3": 0.07142857142857142,
+          "4": 0.07142857142857142,
+          "5": 0.047619047619047616,
+          "6": 0.047619047619047616
+        }
+      }
+    },
+    {
+      "case": "document-ocr",
+      "passed": true,
+      "message": {
+        "role": "assistant",
+        "content": "4729",
+        "refusal": null,
+        "audio": null,
+        "function_call": null,
+        "reasoning": "The user wants me to transcribe four digits visible in the image. Looking at the image, I can see a digital/blocky style rendering of digits. They appear to be \"4729\". Let me examine carefully:\n\n- First digit: looks like 4 (has vertical left, horizontal middle, vertical right)\n- Second digit: looks like 7 (horizontal top, vertical down)\n- Third digit: looks like 2 (top horizontal, upper right, middle, lower left, bottom horizontal)\n- Fourth digit: looks like 9 (top, upper left, middle, lower right, bottom)\n\nSo the digits are 4, 7, 2, 9. The answer is 4729."
+      },
+      "usage": {
+        "prompt_tokens": 124,
+        "total_tokens": 287,
+        "completion_tokens": 163,
+        "completion_tokens_details": {
+          "reasoning_tokens": 154
+        }
+      },
+      "finish_reason": "stop",
+      "elapsed_s": 0.5994488061405718,
+      "speculation": {
+        "draft_steps": 48.0,
+        "draft_tokens": 336.0,
+        "accepted_tokens": 116.0,
+        "acceptance_rate": 0.34523809523809523,
+        "mean_accepted_per_step": 2.4166666666666665,
+        "accepted_fraction_of_steps_at_position": {
+          "0": 0.8125,
+          "1": 0.5625,
+          "2": 0.3333333333333333,
+          "3": 0.2708333333333333,
+          "4": 0.1875,
+          "5": 0.14583333333333334,
+          "6": 0.10416666666666667
+        }
+      }
+    },
+    {
+      "case": "chart-grounding",
+      "passed": true,
+      "message": {
+        "role": "assistant",
+        "content": "green",
+        "refusal": null,
+        "audio": null,
+        "function_call": null,
+        "reasoning": "The user wants the color of the tallest bar. Looking at the image: red bar medium height, green bar tallest, blue bar shortest. Answer: green. Need name color only."
+      },
+      "usage": {
+        "prompt_tokens": 127,
+        "total_tokens": 175,
+        "completion_tokens": 48,
+        "completion_tokens_details": {
+          "reasoning_tokens": 40
+        }
+      },
+      "finish_reason": "stop",
+      "elapsed_s": 0.23222624300979078,
+      "speculation": {
+        "draft_steps": 16.0,
+        "draft_tokens": 112.0,
+        "accepted_tokens": 33.0,
+        "acceptance_rate": 0.29464285714285715,
+        "mean_accepted_per_step": 2.0625,
+        "accepted_fraction_of_steps_at_position": {
+          "0": 0.75,
+          "1": 0.5,
+          "2": 0.375,
+          "3": 0.25,
+          "4": 0.125,
+          "5": 0.0625,
+          "6": 0.0
+        }
+      }
+    },
+    {
+      "case": "multi-turn",
+      "passed": true,
+      "message": {
+        "role": "assistant",
+        "content": "Green",
+        "refusal": null,
+        "audio": null,
+        "function_call": null,
+        "reasoning": "The user is asking about the rectangle color in the diagram. Looking at the image, there is a large rectangle filled with green color. They want confirmation with one word. The answer should be \"Green\".\n\nNeed to be careful: The first message says \"Observe this diagram and confirm with one word.\" Then user asks \"What is the rectangle color in the diagram from my first message?\" So answer one word: Green."
+      },
+      "usage": {
+        "prompt_tokens": 147,
+        "total_tokens": 245,
+        "completion_tokens": 98,
+        "completion_tokens_details": {
+          "reasoning_tokens": 90
+        }
+      },
+      "finish_reason": "stop",
+      "elapsed_s": 0.33027554396539927,
+      "speculation": {
+        "draft_steps": 24.0,
+        "draft_tokens": 168.0,
+        "accepted_tokens": 74.0,
+        "acceptance_rate": 0.44047619047619047,
+        "mean_accepted_per_step": 3.0833333333333335,
+        "accepted_fraction_of_steps_at_position": {
+          "0": 0.9166666666666666,
+          "1": 0.625,
+          "2": 0.4583333333333333,
+          "3": 0.4166666666666667,
+          "4": 0.3333333333333333,
+          "5": 0.16666666666666666,
+          "6": 0.16666666666666666
+        }
+      }
+    },
+    {
+      "case": "image-with-text",
+      "passed": true,
+      "message": {
+        "role": "assistant",
+        "content": "The rectangle is blue.",
+        "refusal": null,
+        "audio": null,
+        "function_call": null,
+        "reasoning": "The user is asking about the color of the rectangle in the image. The image shows a blue rectangle on a white background. The notes above are irrelevant (they say \"Ignore the notes above\"). The rectangle appears to be a solid blue color, specifically a royal blue or similar. I should answer simply: blue.\n\nLet me look at the image carefully. It's a rectangle filled with a vivid blue color. The answer is blue."
+      },
+      "usage": {
+        "prompt_tokens": 192640,
+        "total_tokens": 192745,
+        "completion_tokens": 105,
+        "completion_tokens_details": {
+          "reasoning_tokens": 93
+        }
+      },
+      "finish_reason": "stop",
+      "elapsed_s": 19.24104036600329,
+      "speculation": {
+        "draft_steps": 34.0,
+        "draft_tokens": 238.0,
+        "accepted_tokens": 71.0,
+        "acceptance_rate": 0.29831932773109243,
+        "mean_accepted_per_step": 2.088235294117647,
+        "accepted_fraction_of_steps_at_position": {
+          "0": 0.7941176470588235,
+          "1": 0.47058823529411764,
+          "2": 0.3235294117647059,
+          "3": 0.17647058823529413,
+          "4": 0.14705882352941177,
+          "5": 0.11764705882352941,
+          "6": 0.058823529411764705
+        }
+      }
+    },
+    {
+      "case": "image-tool",
+      "passed": true,
+      "message": {
+        "role": "assistant",
+        "content": null,
+        "refusal": null,
+        "audio": null,
+        "function_call": null,
+        "tool_calls": [
+          {
+            "id": "chatcmpl-tool-b1b1663389e24f29",
+            "type": "function",
+            "function": {
+              "name": "record_observation",
+              "arguments": "{\"color\":\"red\"}"
+            }
+          }
+        ],
+        "reasoning": "The user wants me to record the exact color of the rectangle using the record_observation tool. Looking at the image, the rectangle is clearly red. I should use the tool with \"red\" as the color argument.\n\nLet me think about whether I need to be more precise. The image shows a solid red rectangle. The options are red, blue, green. It's red. I'll record \"red\"."
+      },
+      "usage": {
+        "prompt_tokens": 251,
+        "total_tokens": 374,
+        "completion_tokens": 123,
+        "completion_tokens_details": {
+          "reasoning_tokens": 88
+        }
+      },
+      "finish_reason": "tool_calls",
+      "elapsed_s": 0.35435885889455676,
+      "speculation": {
+        "draft_steps": 26.0,
+        "draft_tokens": 182.0,
+        "accepted_tokens": 97.0,
+        "acceptance_rate": 0.532967032967033,
+        "mean_accepted_per_step": 3.730769230769231,
+        "accepted_fraction_of_steps_at_position": {
+          "0": 0.8846153846153846,
+          "1": 0.8076923076923077,
+          "2": 0.6538461538461539,
+          "3": 0.5,
+          "4": 0.34615384615384615,
+          "5": 0.3076923076923077,
+          "6": 0.23076923076923078
+        }
+      }
+    },
+    {
+      "case": "parallel-image-tools",
+      "passed": true,
+      "message": {
+        "role": "assistant",
+        "content": null,
+        "refusal": null,
+        "audio": null,
+        "function_call": null,
+        "tool_calls": [
+          {
+            "id": "chatcmpl-tool-b02fb8f01bff1614",
+            "type": "function",
+            "function": {
+              "name": "record_observation",
+              "arguments": "{\"color\":\"red\"}"
+            }
+          },
+          {
+            "id": "chatcmpl-tool-a0f628e3be15f79b",
+            "type": "function",
+            "function": {
+              "name": "record_observation",
+              "arguments": "{\"color\":\"blue\"}"
+            }
+          }
+        ],
+        "reasoning": "The user wants me to call record_observation twice, once for each image in image order. The first image shows a red rectangle, the second shows a blue rectangle. I need to use exact lowercase color for each rectangle.\n\nLet me make both calls before responding with prose."
+      },
+      "usage": {
+        "prompt_tokens": 358,
+        "total_tokens": 481,
+        "completion_tokens": 123,
+        "completion_tokens_details": {
+          "reasoning_tokens": 57
+        }
+      },
+      "finish_reason": "tool_calls",
+      "elapsed_s": 0.30820224108174443,
+      "speculation": {
+        "draft_steps": 22.0,
+        "draft_tokens": 154.0,
+        "accepted_tokens": 101.0,
+        "acceptance_rate": 0.6558441558441559,
+        "mean_accepted_per_step": 4.590909090909091,
+        "accepted_fraction_of_steps_at_position": {
+          "0": 0.9090909090909091,
+          "1": 0.7727272727272727,
+          "2": 0.6818181818181818,
+          "3": 0.6363636363636364,
+          "4": 0.6363636363636364,
+          "5": 0.5454545454545454,
+          "6": 0.4090909090909091
+        }
+      }
+    },
+    {
+      "case": "image-schema",
+      "passed": true,
+      "message": {
+        "role": "assistant",
+        "content": "{\"color\":\"blue\"}",
+        "refusal": null,
+        "audio": null,
+        "function_call": null,
+        "reasoning": "The user wants the color of the rectangle in JSON. The image shows a blue rectangle. Need return JSON object only likely. Color appears royal blue / #1f4fe0 maybe. Let's estimate: rectangle fill is bright blue, around RGB (31, 79, 224) or (30, 80, 224). Need provide color. Since prompt says return color of rectangle in required JSON object. We can answer {\"color\":\"blue\"} perhaps. They may expect exact color name. The image is a solid blue rectangle. Use \"blue\". Ensure JSON only."
+      },
+      "usage": {
+        "prompt_tokens": 126,
+        "total_tokens": 267,
+        "completion_tokens": 141,
+        "completion_tokens_details": {
+          "reasoning_tokens": 125
+        }
+      },
+      "finish_reason": "stop",
+      "elapsed_s": 1.2450175499543548,
+      "speculation": {
+        "draft_steps": 49.0,
+        "draft_tokens": 343.0,
+        "accepted_tokens": 91.0,
+        "acceptance_rate": 0.2653061224489796,
+        "mean_accepted_per_step": 1.8571428571428572,
+        "accepted_fraction_of_steps_at_position": {
+          "0": 0.7142857142857143,
+          "1": 0.4489795918367347,
+          "2": 0.2653061224489796,
+          "3": 0.16326530612244897,
+          "4": 0.12244897959183673,
+          "5": 0.10204081632653061,
+          "6": 0.04081632653061224
+        }
+      }
+    },
+    {
+      "case": "reasoning",
+      "passed": true,
+      "message": {
+        "role": "assistant",
+        "content": "# Calculating 17 \u00d7 24\n\n**Step 1: Break 24 into parts**\n\n$$17 \\times 24 = 17 \\times (20 + 4)$$\n\n**Step 2: Multiply each part**\n\n$$17 \\times 20 = 340$$\n$$17 \\times 4 = 68$$\n\n**Step 3: Add the results**\n\n$$340 + 68 = 408$$\n\n**Check (standard multiplication):**\n```\n   17\n\u00d7  24\n-----\n   68   (17 \u00d7 4)\n  34    (17 \u00d7 2, shifted one place)\n-----\n  408\n```\n\n**Final result: 17 \u00d7 24 = 408**",
+        "refusal": null,
+        "audio": null,
+        "function_call": null,
+        "reasoning": "The user wants me to calculate 17 times 24, showing steps and giving the final result.\n\nLet me work through this:\n17 \u00d7 24\n\nMethod 1: Break it down\n17 \u00d7 24 = 17 \u00d7 (20 + 4)\n= 17 \u00d7 20 + 17 \u00d7 4\n= 340 + 68\n= 408\n\nMethod 2: Standard multiplication\n  17\n\u00d7 24\n-----\n  68  (17 \u00d7 4)\n 34   (17 \u00d7 2, shifted)\n-----\n 408\n\nLet me verify: 17 \u00d7 4 = 68. 17 \u00d7 20 = 340. 340 + 68 = 408. Correct.\n\nAlternative: 24 \u00d7 17 = 24 \u00d7 10 + 24 \u00d7 7 = 240 + 168 = 408. Correct.\n\nI should present the steps clearly."
+      },
+      "usage": {
+        "prompt_tokens": 32,
+        "total_tokens": 402,
+        "completion_tokens": 370,
+        "completion_tokens_details": {
+          "reasoning_tokens": 200
+        }
+      },
+      "finish_reason": "stop",
+      "elapsed_s": 1.186934944940731,
+      "speculation": {
+        "draft_steps": 102.0,
+        "draft_tokens": 714.0,
+        "accepted_tokens": 269.0,
+        "acceptance_rate": 0.37675070028011204,
+        "mean_accepted_per_step": 2.6372549019607843,
+        "accepted_fraction_of_steps_at_position": {
+          "0": 0.7549019607843137,
+          "1": 0.6274509803921569,
+          "2": 0.4019607843137255,
+          "3": 0.30392156862745096,
+          "4": 0.23529411764705882,
+          "5": 0.18627450980392157,
+          "6": 0.12745098039215685
+        }
+      }
+    },
+    {
+      "case": "image-stream",
+      "passed": true,
+      "usage": {
+        "prompt_tokens": 119,
+        "total_tokens": 163,
+        "completion_tokens": 44,
+        "completion_tokens_details": {
+          "reasoning_tokens": 36
+        }
+      },
+      "ttft_s": 0.047747700940817595,
+      "content": "Red",
+      "elapsed_s": 0.18680353183299303
+    },
+    {
+      "case": "concurrent-image",
+      "passed": true,
+      "speculation": {
+        "draft_steps": 308.0,
+        "draft_tokens": 2156.0,
+        "accepted_tokens": 431.0,
+        "acceptance_rate": 0.19990723562152132,
+        "mean_accepted_per_step": 1.3993506493506493,
+        "accepted_fraction_of_steps_at_position": {
+          "0": 0.6655844155844156,
+          "1": 0.3474025974025974,
+          "2": 0.2077922077922078,
+          "3": 0.1038961038961039,
+          "4": 0.04220779220779221,
+          "5": 0.022727272727272728,
+          "6": 0.00974025974025974
+        }
+      },
+      "requests": [
+        {
+          "case": "image-draft",
+          "passed": true,
+          "message": {
+            "role": "assistant",
+            "content": "The image shows a single solid red rectangle set on a plain white background. It is landscape-oriented\u2014wider than it is tall\u2014with straight, sharp edges and no border, texture, text, or internal detail. Its saturated red fills a large central block, leaving even white margins around the top, bottom, left, and right, so it reads as a centered, flat color field rather than a framed object.\n\nThree visual-design uses for this layout:\n- Hero or banner background: a bold solid color block can anchor a page header, event poster, or app splash screen while keeping attention on overlaid headline text.\n- Card or panel container: the rectangle can act as a clean content area for a product card, form, or feature section, using contrast against the white surround to separate information.\n- Emphasis or callout: a large red field can signal urgency, brand identity, or a key message\u2014such as a sale, warning, or primary action\u2014by creating a strong visual focal point.",
+            "refusal": null,
+            "audio": null,
+            "function_call": null,
+            "reasoning": "The user wants a paragraph about the rectangle in the image: color, shape, location. Then explain three uses for such a layout in visual design.\n\nNeed describe image accurately. Image shows a solid red rectangle centered horizontally? Let's inspect: white background, red rectangle occupies central area, roughly from x=110 to x=370, y=70 to y=290 in a 480x360 image. It is wider than tall, landscape orientation, solid bright red (maybe #ed1c24 / crimson), no border, no text. Located in the middle of a white canvas, with margins around, slightly centered. Need write paragraph. Then three uses for such a layout in visual design: e.g., background/hero banner, placeholder/card/panel, emphasis/callout or brand color block. Need mention layout: centered rectangular field on neutral background.\n\nNeed ensure no claim beyond image. Could say appears to be. Need final only. No need tools beyond thinking already used. Compose concise paragraph plus bullets. Ensure answer addresses color, shape, location. Three uses.\n\nNeed be careful: The image is a simple red rectangle on white. It might be a flag-like solid field. Use terms: landscape-oriented, horizontal, oblong, flat, saturated red, rectangular, centered. Location: middle of frame, surrounded by white margins, not touching edges.\n\nFinal with paragraph and three uses."
+          },
+          "usage": {
+            "prompt_tokens": 142,
+            "total_tokens": 670,
+            "completion_tokens": 528,
+            "completion_tokens_details": {
+              "reasoning_tokens": 305
+            }
+          },
+          "finish_reason": "stop",
+          "elapsed_s": 3.9137333480175585
+        },
+        {
+          "case": "image-order-counterfactual",
+          "passed": true,
+          "message": {
+            "role": "assistant",
+            "content": "Blue red",
+            "refusal": null,
+            "audio": null,
+            "function_call": null,
+            "reasoning": "We need answer image order colors. Need inspect images. There are two rectangles shown sequentially in prompt. First appears blue (royal blue). Second appears red. Need use two words. Likely \"blue red\". Ensure exact two words maybe \"Blue red\". Let's craft concise."
+          },
+          "usage": {
+            "prompt_tokens": 228,
+            "total_tokens": 300,
+            "completion_tokens": 72,
+            "completion_tokens_details": {
+              "reasoning_tokens": 63
+            }
+          },
+          "finish_reason": "stop",
+          "elapsed_s": 1.3660785399843007
+        },
+        {
+          "case": "document-ocr",
+          "passed": true,
+          "message": {
+            "role": "assistant",
+            "content": "4729",
+            "refusal": null,
+            "audio": null,
+            "function_call": null,
+            "reasoning": "The user wants me to transcribe four digits visible in the image. Looking at the image, I can see a pixelated/digital style rendering of digits. They appear to be \"4729\". Let me look carefully: first digit looks like 4, second looks like 7, third looks like 2, fourth looks like 9. Yes, \"4729\"."
+          },
+          "usage": {
+            "prompt_tokens": 124,
+            "total_tokens": 212,
+            "completion_tokens": 88,
+            "completion_tokens_details": {
+              "reasoning_tokens": 79
+            }
+          },
+          "finish_reason": "stop",
+          "elapsed_s": 1.4010050469078124
+        },
+        {
+          "case": "chart-grounding",
+          "passed": true,
+          "message": {
+            "role": "assistant",
+            "content": "green",
+            "refusal": null,
+            "audio": null,
+            "function_call": null,
+            "reasoning": "The user wants the color of the tallest bar. Looking at the image: red bar medium height, green bar tallest, blue bar shortest. Answer: green. Need name color only."
+          },
+          "usage": {
+            "prompt_tokens": 127,
+            "total_tokens": 175,
+            "completion_tokens": 48,
+            "completion_tokens_details": {
+              "reasoning_tokens": 40
+            }
+          },
+          "finish_reason": "stop",
+          "elapsed_s": 1.2596625860314816
+        }
+      ]
+    }
+  ]
+}

@@ -314,6 +314,14 @@ The FP8 profile also passed both two-clue retrieval checks. It generated
 short obscure-knowledge fixture reached its generation limit with both KV
 precisions. This suite measures the selected fixtures and exact long prompts.
 
+The separately primed 512K pair produced `1,047,808` cached prompt-token
+hits across two distinct prefixes. Both requests decoded together, with
+zero preemptions, 1.02 s p95 TTFT, and 2.40 s wall time after priming. The
+vision suite passed all 13 checks, including parallel calls after image
+analysis, structured output, and streaming. The target accepted 387 of
+1,967 image-request drafts. This is the use case for the optional
+`long-context-fp8.env` profile.
+
 ## Source-built wheel inventory
 
 The RunPod source build emitted `vllm 0.35.0+inkling.sm120` with wheel SHA-256
