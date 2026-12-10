@@ -107,9 +107,12 @@ Greedy drafting with the same sampled target decoded 589.91 tok/s at 1K/c1
 and 470.39 tok/s at 16K/c1. Probabilistic drafting was faster at the longer
 single-stream input in this screen. The complete case-level comparison is
 in [summary.csv](../benchmarks/results/rtx6000-2026-12-09/summary.csv).
-The bundled DSpark configuration uses an eight-position block with one
-anchor and at most seven predicted positions. Depths of nine and eleven
-are outside the pinned draft's block configuration.
+The bundled DSpark uses an eight-position block with one anchor. The
+source wheel rejected fixed depths of three and five at initialization.
+It requires a configured maximum of seven for this checkpoint. The
+adaptive scheduler can lower the active depth at run time. Depths of
+nine and eleven exceed the checkpoint's block size.
+[Startup validation](../benchmarks/results/rtx6000-2026-12-09/draft-depth-validation.txt)
 
 ## DFlash2 on SM120
 
@@ -505,6 +508,22 @@ drafter, and mixed-workload JSONL files under the
 and timings. The [CSV](../benchmarks/results/rtx6000-2026-12-09/summary.csv)
 includes per-request throughput, p50/p95 latency, end-to-end throughput,
 request rates, and GPU power and memory samples.
+
+### Small batches and backend selection
+
+With the low-latency settings of four sequences and 4,096 batched tokens,
+DFlash2 delivered 302.75 and 277.53 decode tok/s on single-stream 1K and
+4K cases. Median TTFT was 68 ms and 158 ms. The four-arrival cases measured
+529.99 and 354.20 aggregate decode tok/s and around 3 s p95 TTFT.
+All 30 requests completed without preemptions. Single-stream decode was
+close to the balanced configuration, so the primary benefit of this
+profile is the tighter scheduling limit.
+
+The DSpark run with a FlashInfer attention override still reported
+FlashAttention 2 for the target and draft text attention. It used FlashInfer
+for top-k and top-p sampling. Its minor throughput differences across
+1K and 4K cases do not isolate the effect of changing the attention kernel.
+[Backend inventory](../benchmarks/results/rtx6000-2026-12-09/attention-backend-validation.txt)
 
 ## Experimental CTA planner bucketing
 

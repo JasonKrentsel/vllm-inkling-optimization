@@ -20,6 +20,15 @@ proposal and rejection-sampling machinery. For the pinned Inkling draft, the
 launcher selects Triton attention and BF16 draft KV. The target image encoder
 and multimodal positions follow the upstream Inkling path.
 
+Both drafters use target hidden states and text-token draft inputs. The
+native Inkling target encodes the images and applies image positions before
+producing the states used for drafting and verification. The drafters'
+startup warning about external multimodal embeddings describes their
+draft input interface. Isolated vision counters confirm that both actively
+proposed and accepted tokens on image requests. Image-order counterfactuals
+and long image-plus-text requests check that target outputs depend on the
+images.
+
 In the matched release-runtime comparison, those changes raised acceptance
 on the image fixture from zero to 26.5% and preserved the baseline completion
 and reasoning fields. See the [benchmark report](BENCHMARKS.md) for the

@@ -1,0 +1,2 @@
+(EngineCore pid=78538) INFO 12-10 01:50:39 [utils.py:415]   attention |    48 | FLASH_ATTN               | model.layers.[0-23].attn, model.layers.[6-17].attn.pass_caches.[0-1]
+(EngineCore pid=78538) INFO 12-10 01:50:41 [utils.py:415]   attention |     3 | FLASH_ATTN               | model.layers.[0-2].self_attn.attn

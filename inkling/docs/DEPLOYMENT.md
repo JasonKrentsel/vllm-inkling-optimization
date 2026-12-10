@@ -44,6 +44,10 @@ Generation counts toward that ceiling. Compose keeps models, the Hugging Face
 cache, and compilation artifacts in named volumes. DFlash2 downloads its
 separately pinned draft on first use. See [.env.example](../../.env.example) for
 operator overrides. Use `INKLING_SPEC_METHOD=none` for a no-speculation control.
+The low-latency profile limits DFlash2 to four scheduled sequences and
+4,096 batched tokens for small workloads. At one stream its measured speed
+was close to the balanced profile.
+
 The high-throughput profile schedules up to 64 requests, uses BF16 KV at
 0.95 GPU-memory utilization, and disables speculation. It led the dedicated
 64-request screen. For lower offered concurrency, see the adaptive DSpark
