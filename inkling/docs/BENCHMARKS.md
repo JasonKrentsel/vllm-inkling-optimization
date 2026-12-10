@@ -287,6 +287,10 @@ Both precisions decoded the uncached 512K pair one stream at a time, with
 zero preemptions. Workload wall time was 199.22 s with FP8 and 176.15 s with
 BF16. A single FP8 512K request took 99.82 s end to end. These results
 qualify the engine's capacity ratio with observed cold-request behavior.
+The FP8 profile also passed both two-clue retrieval checks. It generated
+436 tokens with 261,084 input tokens and 385 with 523,156 input tokens. The
+short obscure-knowledge fixture reached its generation limit with both KV
+precisions. This suite measures the selected fixtures and exact long prompts.
 
 ## Source-built wheel inventory
 
