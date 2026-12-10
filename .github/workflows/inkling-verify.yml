@@ -63,9 +63,9 @@ jobs:
           docker compose up -d --build --wait --wait-timeout 2400
           python3 inkling/benchmarks/smoke.py \
             --base-url http://127.0.0.1:18000/v1 --expect-speculation --output smoke.json
-          docker compose --env-file inkling/configs/dflash2.env up -d --wait --wait-timeout 2400
+          docker compose --env-file inkling/configs/dspark.env up -d --wait --wait-timeout 2400
           python3 inkling/benchmarks/smoke.py \
-            --base-url http://127.0.0.1:18000/v1 --expect-speculation --output dflash2-smoke.json
+            --base-url http://127.0.0.1:18000/v1 --expect-speculation --output dspark-smoke.json
       - name: Stop the verification stack
         if: always()
         run: |

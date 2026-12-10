@@ -107,6 +107,9 @@ Greedy drafting with the same sampled target decoded 589.91 tok/s at 1K/c1
 and 470.39 tok/s at 16K/c1. Probabilistic drafting was faster at the longer
 single-stream input in this screen. The complete case-level comparison is
 in [summary.csv](../benchmarks/results/rtx6000-2026-12-09/summary.csv).
+The bundled DSpark configuration uses an eight-position block with one
+anchor and at most seven predicted positions. Depths of nine and eleven
+are outside the pinned draft's block configuration.
 
 ## DFlash2 on SM120
 
@@ -443,6 +446,65 @@ The packaged wheel contained FlashAttention 2 and omitted FlashAttention 3.
 The three packaged DFlash2 modules matched Git after normalizing Windows
 checkout line endings. The [source verification record](../benchmarks/results/rtx6000-2026-12-09/docker-source-files.json)
 includes the raw and normalized file hashes.
+
+## Sampled chat and quality on the source-built wheel
+
+The same RunPod-built wheel served all three arms, with BF16 KV, 0.85
+GPU-memory utilization, 262,144 total tokens, 16 scheduled sequences, and
+8,192 batched tokens. The target used FlashAttention 2. DSpark and DFlash2
+used seven draft positions with probabilistic sampling. DFlash2's draft
+used Triton attention. Each chat case had two warmups and three measured
+batches at temperature 0.7, top-p 0.95, and low reasoning effort. The
+requested 1K and 4K sizes are nominal. Median actual input ranged from
+769–772 and 2,911–2,914 tokens across shapes.
+
+| Nominal prompt | Arrivals | No-spec decode tok/s | DSpark decode tok/s | DFlash2 decode tok/s |
+| ---: | ---: | ---: | ---: | ---: |
+| 1K | 1 | 153.78 | 198.86 | 301.93 |
+| 1K | 8 | 419.21 | 703.73 | 846.36 |
+| 1K | 16 | 655.06 | 923.60 | 1,262.87 |
+| 4K | 1 | 154.32 | 232.51 | 278.15 |
+| 4K | 8 | 396.96 | 665.66 | 724.97 |
+| 4K | 16 | 556.44 | 933.40 | 1,103.65 |
+
+Each arm completed 150/150 requests with zero preemptions. Five baseline
+replies, one DSpark reply, and six DFlash2 replies reached the 1,536-token
+limit. DFlash2 gained 83–102% in aggregate at 8 and 16 arrivals over the
+baseline, and 80–96% at one arrival. It led DSpark by 9–52% across the six
+shapes and had lower p95 end-to-end latency in each. DFlash2 reserved
+58.98 GiB for shared BF16 KV, equivalent to 643,873 logical tokens in this
+run's cache groups. The uncached 256K-plus-eight-short case served all nine
+requests, with eight overlapping decode streams, zero preemptions, and
+28.87 s p95 TTFT.
+
+All three arms passed 13/13 strict vision and API checks. Those included
+a 192,640-input image request, parallel tools, structured output,
+streaming, and reasoning parsing. Both drafters produced the same 706-token
+isolated image answer and reasoning fields as the control. This fixture took
+5.056 s without speculation, 3.573 s with DSpark, and 2.968 s with DFlash2.
+DSpark accepted 415/2,044 drafts and DFlash2 accepted 459/1,729.
+
+All three arms retrieved both clues with 261,084 input tokens and room for
+generation. The same obscure-knowledge fixture reached its 1,024-output
+limit in all arms, giving each 5/6 text fixture passes. All arms scored
+2/24 exact on the pinned SimpleQA Verified subset, with 16 abstentions, one
+truncated response, and zero request errors. This is a small regression
+screen with low absolute factuality scores.
+
+The single-prompt distribution screen used 256 sampled 12-token continuations
+per arm, disjoint seed ranges, and 999 permutations per generated position
+2–12. The minimum nominal p-value was 0.172 for DSpark and 0.060 for DFlash2.
+Both used active speculation, with 1,480/11,088 and 1,807/9,632 accepted
+drafts respectively. This test detected no shift on that prompt and only
+resolves changes large enough for its sample.
+
+DFlash2 is the balanced Compose default. DSpark remains available in its
+own profile and backs the separately measured 512K profiles. The baseline,
+drafter, and mixed-workload JSONL files under the
+[run directory](../benchmarks/results/rtx6000-2026-12-09/) preserve raw events
+and timings. The [CSV](../benchmarks/results/rtx6000-2026-12-09/summary.csv)
+includes per-request throughput, p50/p95 latency, end-to-end throughput,
+request rates, and GPU power and memory samples.
 
 ## Experimental CTA planner bucketing
 

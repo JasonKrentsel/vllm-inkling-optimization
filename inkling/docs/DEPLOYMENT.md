@@ -35,8 +35,11 @@ docker compose --env-file inkling/configs/dspark.env up -d
 docker compose --env-file inkling/configs/dflash2.env up -d
 ```
 
-The balanced candidate uses BF16 KV, DSpark with seven draft positions and
+The balanced profile uses BF16 KV, DFlash2 with seven draft positions and
 probabilistic sampling, and a total context ceiling of 262,144 tokens.
+It gives the target the default FlashAttention backend and uses Triton
+attention for the draft. The scheduler allows up to 16 sequences with
+8,192 batched prefill tokens and 0.85 GPU-memory utilization.
 Generation counts toward that ceiling. Compose keeps models, the Hugging Face
 cache, and compilation artifacts in named volumes. DFlash2 downloads its
 separately pinned draft on first use. See [.env.example](../../.env.example) for

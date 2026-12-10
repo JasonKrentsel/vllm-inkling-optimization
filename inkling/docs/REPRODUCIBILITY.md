@@ -27,6 +27,10 @@ The [artifact manifest](../reproducibility/artifact-manifest.json) links exact P
    python inkling/scripts/verify_oci.py /path/to/inkling-base \
      --digest sha256:2bc6605febd23ee04e059289f098f85346c403fb43c674df16279ed1aeb7d9ff
    ```
+
+   Restore the saved Regctl layout to your registry with
+   `regctl image copy ocidir:///path/to/inkling-base:amd64 registry.example/inkling-base:archive`.
+   Use the verified manifest digest for the resulting registry reference.
 2. Download the hash-verified source archives, wheels, and model files to a local archive or object store you control.
 
    ```sh
