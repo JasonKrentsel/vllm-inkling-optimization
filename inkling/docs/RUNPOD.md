@@ -30,6 +30,9 @@ SHA-256 was `8a70c2b444d45eee07967967f34a0c874e24fdd371e6810863db9bb00971e4f0`.
    `udocker setup --execmode=P2 inkling-test`, and
    `udocker setup --nvidia inkling-test`. Start the image with
    `udocker run`, passing the model and cache locations as volumes.
+   If uDocker reports an existing NVIDIA installation in this container,
+   use `udocker setup --force --nvidia inkling-test` to refresh its driver
+   files from the host.
    The CLI accepts `--allow-root` before the subcommand when the outer pod
    runs as UID 0. [uDocker GPU and execution modes](https://indigo-dc.github.io/udocker/user_manual.html#327-setup)
 
@@ -89,9 +92,13 @@ Set `INKLING_SPEC_METHOD=dflash2` to use the pinned DFlash2 draft. Keep the
 test port private on RunPod. The Compose deployment binds its published
 port to loopback by default.
 
-The pod's confinement allows image entrypoint, inference, and GPU tests with
-uDocker. Docker Compose startup, Docker networking, restart policy, and
-volume orchestration require a Docker host. Performance comparisons in the
+The full Docker-built serving image ran through this procedure. DSpark and
+DFlash2 each passed all 13 strict vision and API checks and retrieved both
+clues from a 261,084-token prompt. Both accepted draft tokens on the isolated
+image test. [Exact image results](BENCHMARKS.md#exact-image-on-the-rtx-pro-6000)
+
+Docker Compose startup, Docker networking, restart policy, and volume
+orchestration require a Docker host. Performance comparisons in the
 benchmark report use the native RunPod runtime.
 
 The same single-device Compose reservation passed a CUDA image probe on the

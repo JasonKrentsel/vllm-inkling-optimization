@@ -80,7 +80,8 @@ verified base OCI layout in `base-oci/`, the 14 source bundles in
 in `system/`, the two pinned model snapshots in `models/`, and the
 exported serving image in `image-final/`. Keep this directory in backed-up
 storage you control to retain access if an external service removes a
-dependency.
+dependency. The same directory holds the complete RunPod result and startup
+log archive, the compiled cache archive, and their SHA-256 file.
 
 An archive restores the exact tested image bytes. Rebuilding from pinned
 inputs preserves dependency identity. Compiler output, archive timestamps,

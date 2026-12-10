@@ -1,7 +1,9 @@
 # Deploy Inkling 2 Mini
 
-The `inkling-rtx6000` branch is a development candidate. Verify status in the
-[benchmark report](BENCHMARKS.md) before selecting a production profile.
+The release candidate was built from an independent fork checkout. Its image
+served Inkling with both drafters on the RTX PRO 6000 under uDocker. Full
+Compose startup on the target GPU remains to be verified.
+[Qualification results](BENCHMARKS.md#exact-image-on-the-rtx-pro-6000)
 
 Use a Linux AMD64 host, Docker Engine with the Compose v2 plugin and BuildKit,
 and the NVIDIA Container Toolkit configured for Docker. NVIDIA gives

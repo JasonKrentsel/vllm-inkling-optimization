@@ -23,6 +23,12 @@
 GPU samples, output usage, server metrics, and the exact model responses from
 the multimodal checks.
 
+The RunPod GPU rate was $2.69 per hour. The pod ran for about 3 hours and
+3 minutes from the reported start and was terminated at 02:09:41 UTC on
+December 10. The elapsed-time estimate is $8.37 including estimated disk
+charges. RunPod had posted $5.44 when queried immediately after termination,
+with later billing intervals still pending. The pod lookup then returned 404.
+
 ## Fixed-output screening comparison
 
 These screens used the official mixed NVFP4/MXFP8 target, a BF16 vision
@@ -449,6 +455,29 @@ The packaged wheel contained FlashAttention 2 and omitted FlashAttention 3.
 The three packaged DFlash2 modules matched Git after normalizing Windows
 checkout line endings. The [source verification record](../benchmarks/results/rtx6000-2026-12-09/docker-source-files.json)
 includes the raw and normalized file hashes.
+
+### Exact image on the RTX PRO 6000
+
+The build host exported the image identified above. The RunPod receiver
+verified the 27,105,529,344-byte archive and all ordered layers before
+starting the image through uDocker P2. The image's installed native
+extension imported successfully on compute capability 12.0. Both
+configurations launched using the image entrypoint and the offline
+model store. Both completed full and piecewise CUDA graph capture.
+[Image inventory](../benchmarks/results/rtx6000-2026-12-09/oci-image-inventory.txt)
+
+| Drafter | Strict vision and API checks | Isolated image accepts / drafts | Long vision input | Long retrieval input + output |
+| --- | ---: | ---: | ---: | ---: |
+| DSpark k=7 | 13/13 | 415 / 2,044 | 192,640 | 261,084 + 313 |
+| DFlash2 k=7 | 13/13 | 459 / 1,729 | 192,640 | 261,084 + 313 |
+
+Both retrieved the two clues and passed the image-order, OCR,
+parallel-tool, structured-output, and streaming checks. The same
+obscure-knowledge question reached its output cap. These image checks
+establish runtime compatibility on SM120. Native RunPod runs provide the
+performance measurements above and below. The independent Docker host
+validated Compose's GPU reservation with an RTX 4090 probe. Full Compose
+orchestration for the serving image remains unverified on the RTX PRO 6000.
 
 ## Sampled chat and quality on the source-built wheel
 

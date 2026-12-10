@@ -1,0 +1,4 @@
+package /usr/local/lib/python3.14/dist-packages/vllm/__init__.py
+image revision 3bf5187b7b85058894136066ced898af6601d0e2
+wheel 2dd34a2638a337a49fb743ffef42653cfb74fb2e31e690af1d9285758bf40ddf  vllm-0.35.0+inkling.sm120-cp314-cp314-linux_x86_64.whl
+GPU NVIDIA RTX PRO 6000 Blackwell Server Edition CUDA 13.2
