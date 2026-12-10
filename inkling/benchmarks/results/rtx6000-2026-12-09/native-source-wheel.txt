@@ -1,0 +1,21 @@
+vllm-0.35.0+inkling.sm120-cp314-cp314-linux_x86_64.whl: OK
+Using CPython 3.14.10 interpreter at: /usr/bin/python3
+Creating virtual environment at: /tmp/inkling-source-wheel-inventory
+Activate with: source /tmp/inkling-source-wheel-inventory/bin/activate
+Using Python 3.14.10 environment at: /tmp/inkling-source-wheel-inventory
+Resolved 1 package in 7ms
+Prepared 1 package in 1.01s
+Installed 1 package in 1.09s
+ + vllm==0.35.0+inkling.sm120 (from file:///workspace/built/vllm-0.35.0+inkling.sm120-cp314-cp314-linux_x86_64.whl)
+/tmp/inkling-source-wheel-inventory/lib/python3.14/site-packages/vllm/__init__.py
+0.35.0+inkling.sm120 13.2 NVIDIA RTX PRO 6000 Blackwell Server Edition
+/tmp/inkling-source-wheel-inventory/lib/python3.14/site-packages/vllm/_C_stable_libtorch.abi3.so
+sm_103a
+sm_120
+sm_80
+sm_89
+sm_90
+/tmp/inkling-source-wheel-inventory/lib/python3.14/site-packages/vllm/_moe_C_stable_libtorch.abi3.so
+sm_120
+sm_80
+Native source wheel import and GPU architecture checks passed

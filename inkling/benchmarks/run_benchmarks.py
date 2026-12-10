@@ -55,6 +55,21 @@ TASKS = {
         "For each, predict a result that would distinguish it from the others.\n"
     ),
 }
+CHAT_TASKS = (
+    (
+        "\n\nSummarize the transit findings and their main uncertainty in three short "
+        "paragraphs, at most 180 words total."
+    ),
+    (
+        "\n\nWrite one Python function, `should_retry`, that checks whether a storage "
+        "retry is safe after a lost acknowledgement. Include two assertions and "
+        "stay within 25 lines."
+    ),
+    (
+        "\n\nGive three plausible explanations for the reported transit results. For "
+        "each explanation, give one test that distinguishes it. Use six sentences."
+    ),
+)
 MIXED = {
     "256k-plus-short": [(262144, 0)] + [(4096, 0)] * 8,
     "128k-plus-32k": [(131072, 0)] * 2 + [(32768, 0)] * 4,
@@ -400,16 +415,19 @@ def fixed_request(model, prompt, output_tokens, temperature, top_p, seed, cache_
     }
 
 
-def chat_request(payload, length, index):
+def chat_request(payload, length, index, style, reasoning_effort):
     request = payload.copy()
     for field in ("prompt", "min_tokens", "add_special_tokens", "ignore_eos"):
         request.pop(field)
-    topic = tuple(TASKS)[index % len(TASKS)]
+    tasks = CHAT_TASKS if style == "bounded" else tuple(TASKS.values())
+    task = tasks[index % len(tasks)]
     document = (CORPUS * (1 + length * 4 // len(CORPUS)))[: length * 4]
     request["messages"] = [
         {"role": "system", "content": "Answer the user's request in clear prose."},
-        {"role": "user", "content": document + TASKS[topic]},
+        {"role": "user", "content": document + task},
     ]
+    if reasoning_effort is not None:
+        request["reasoning_effort"] = reasoning_effort
     return request
 
 
@@ -433,7 +451,9 @@ def run_case(client, args, case, repeat, schedule, corpus, suffixes):
             salt,
         )
         if args.chat:
-            payload = chat_request(payload, actual_length, index)
+            payload = chat_request(
+                payload, actual_length, index, args.chat_style, args.reasoning_effort
+            )
             actual_length = None
         payloads.append((payload, actual_length, delay))
         if args.cache == "cached":
@@ -555,6 +575,10 @@ def parse_args():
         action="store_true",
         help="Use chat prompts of approximate size and honor natural stop tokens",
     )
+    parser.add_argument(
+        "--chat-style", choices=("bounded", "detailed"), default="bounded"
+    )
+    parser.add_argument("--reasoning-effort", choices=("low", "medium", "high"))
     parser.add_argument("--output-tokens", type=int, default=512)
     parser.add_argument("--cache", choices=("uncached", "cached"), default="uncached")
     parser.add_argument("--repeat", type=int, default=3)
@@ -572,6 +596,8 @@ def parse_args():
     args = parser.parse_args()
     if args.chat and (args.mixed is not None or args.length_includes_output):
         parser.error("--chat uses approximate prompt lengths without mixed schedules")
+    if args.reasoning_effort is not None and not args.chat:
+        parser.error("--reasoning-effort requires --chat")
     if (
         min(
             args.output_tokens,
@@ -654,7 +680,9 @@ def main():
             route = "/v1/completions"
             expected_input = len(prompt)
             if args.chat:
-                payload = chat_request(payload, 1024, index)
+                payload = chat_request(
+                    payload, 1024, index, args.chat_style, args.reasoning_effort
+                )
                 route = "/v1/chat/completions"
                 expected_input = None
             result = stream_result(

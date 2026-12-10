@@ -10,7 +10,13 @@ python inkling/benchmarks/run_benchmarks.py --label dspark-7-bf16 \
 
 Record the server commit, image digest, model and drafter revisions, complete launcher arguments, and GPU inventory alongside each file. Use the same prompts, sampling settings, and arrival schedules when changing server configurations. The default screen repeats each combination three times after warmup. It builds exact input lengths from the serving tokenizer and sends pretokenized requests with 512 output tokens. The synthetic prompts use document analysis, reasoning, and coding instructions. Speculative decoding uses ordinary nonzero-temperature sampling. Quality and multimodal checks use a separate suite.
 
-For naturally terminating requests, add `--chat`. This uses the chat API and honors stop tokens. Requested input lengths in chat mode are approximate, with actual token counts recorded in response usage. Report chat and fixed-length screens separately because generation length and acceptance can differ.
+Add `--chat` to use the chat API and honor natural stop tokens. The default
+chat tasks ask for bounded prose and code. For a matched interactive screen,
+use `--chat --reasoning-effort low --output-tokens 1536` and report the observed
+stop and length-limit counts. `--chat-style detailed` reproduces the initial
+open-ended chat prompts. Requested input lengths are approximate. Response
+usage records the actual token counts. Report chat and fixed-length results
+separately because generation length and acceptance can differ.
 
 When describing a 262,144-token request, reserve generation headroom with `--length-includes-output`. A run with `--prompt-lengths 262144 --output-tokens 512 --length-includes-output` sends 261,632 input tokens. The `--mixed` option selects representative arrival patterns. Use different `--run-id` values for uncached and cached runs. `--cache cached` primes each isolated prefix. Large priming sets can evict earlier prefixes. Confirm cache-hit deltas before treating a case as fully cached.
 

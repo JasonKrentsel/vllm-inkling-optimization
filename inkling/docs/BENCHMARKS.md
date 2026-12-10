@@ -176,6 +176,28 @@ The 524,288-token cases processed 523,776 input tokens and generated 512.
 Decode ranged from 265.65 to 267.95 tok/s after prefill. The long prefill
 dominated end-to-end latency.
 
+The separate two-clue retrieval check succeeded with 261,084 input and 313
+generated tokens, and again with 523,156 input and 388 generated tokens. The
+obscure-knowledge fixture reached its 1,024-token limit during reasoning.
+
+### Cached-prefix prefill
+
+These medians use three measured single-stream requests per shape. Each
+request used a separately primed prefix. The hit counts are per request.
+
+| Input tokens | Prefix tokens hit | TTFT | Decode tok/s |
+| ---: | ---: | ---: | ---: |
+| 4,096 | 4,032 | 36 ms | 581.69 |
+| 32,768 | 32,704 | 67 ms | 482.30 |
+| 131,072 | 131,008 | 195 ms | 423.32 |
+
+### Open-ended chat screen
+
+The initial open-ended chat screen permitted natural stops and set a
+768-token ceiling. All 150 measured requests reached that ceiling. The
+bounded chat workload uses concise tasks, low reasoning effort, and a
+1,536-token ceiling to measure naturally terminating traffic separately.
+
 ### Overlap with 16K to 64K agent sessions
 
 These bursts use distinct uncached prompts and 512 generated tokens. Each
@@ -238,6 +260,16 @@ token. Short-request p95 TTFT was 1.11 s, and p95 completion was 46.11 s.
 Both short bursts submitted during long decode had short-request p95 TTFT
 above eight seconds. Prompt arrival order can vary for requests submitted
 together. The overlap measures what happened during each run.
+
+## Source-built wheel inventory
+
+The RunPod source build emitted `vllm 0.35.0+inkling.sm120` with wheel SHA-256
+`50dd1da48bb423b1a40b60689f70c011d27fd064e043fb765da81f2e885bbfa7`.
+An isolated environment imported that wheel and confirmed compute capability
+12.0 on the RTX PRO 6000. `cuobjdump` reported `sm_120` in the main and MoE
+native extensions. See [the wheel check](../benchmarks/results/rtx6000-2026-12-09/native-source-wheel.txt).
+That native build retained the bundled FlashAttention 3 extension. The clean
+Docker build selects the SM120-only package variant and omits it.
 
 ## External reference
 
