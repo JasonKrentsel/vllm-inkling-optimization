@@ -42,6 +42,13 @@ cache, and compilation artifacts in named volumes. DFlash2 downloads its
 separately pinned draft on first use. See [.env.example](../../.env.example) for
 operator overrides. Use `INKLING_SPEC_METHOD=none` for a no-speculation control.
 
+For two simultaneously decoding 512K contexts, the measured BF16 option
+uses the long-context profile with speculation disabled.
+
+```sh
+INKLING_SPEC_METHOD=none docker compose --env-file inkling/configs/long-context.env up -d
+```
+
 ## Verify the endpoint
 
 ```sh

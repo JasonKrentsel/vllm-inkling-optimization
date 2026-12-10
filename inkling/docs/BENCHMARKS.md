@@ -255,6 +255,12 @@ also include requests with partially populated KV. The 512K bursts decoded
 one request at a time. Longer decode overlap and short-request latency need
 the separate mixed and scheduling tests.
 
+The matched no-speculation run overlapped two 262K streams for 4.14 s and
+two 512K streams for 5.66 s. Its 512K pair completed in 183.27 s with zero
+preemptions. Disabling speculation offers a measured option for two active
+512K contexts. The control passed the two-clue retrieval checks at both
+context ceilings.
+
 ### Mixed-context and burst workloads
 
 All 62 requests in the six uncached workloads completed with no scheduler
