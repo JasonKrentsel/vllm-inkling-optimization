@@ -52,8 +52,10 @@ archived sources. The
 [base archive check](../benchmarks/results/rtx6000-2026-12-09/base-oci-verification.json)
 verified the original base manifest and every referenced blob separately.
 The DeepGEMM build uses two hash-verified elfutils development packages from
-the Ubuntu snapshot. The build extracts their headers into a private include
-directory. The pinned runtime already supplies the matching shared libraries.
+the Ubuntu snapshot. The versioned Ubuntu archive mirrors the same bytes, and
+the build checks the pinned hashes from either location. The build extracts
+the headers into a private include directory. The pinned runtime already
+supplies the matching shared libraries.
 
 ## Update upstream deliberately
 
