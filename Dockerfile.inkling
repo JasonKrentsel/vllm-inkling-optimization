@@ -1,24 +1,28 @@
 ARG INKLING_BASE_IMAGE=vllm/vllm-openai:v0.35.0@sha256:2bc6605febd23ee04e059289f098f85346c403fb43c674df16279ed1aeb7d9ff
 FROM ${INKLING_BASE_IMAGE} AS artifacts
 ARG INKLING_OFFLINE_BUILD=0
-COPY inkling/scripts/build_wheelhouse.py inkling/scripts/fetch_build_sources.py /build-inputs/inkling/scripts/
-COPY inkling/reproducibility/build-wheel-lock.txt inkling/reproducibility/build-source-manifest.json /build-inputs/inkling/reproducibility/
+COPY inkling/scripts/build_wheelhouse.py inkling/scripts/fetch_build_sources.py inkling/scripts/build_system_headers.sh /build-inputs/inkling/scripts/
+COPY inkling/reproducibility/build-wheel-lock.txt inkling/reproducibility/build-source-manifest.json inkling/reproducibility/build-system-lock.txt /build-inputs/inkling/reproducibility/
 COPY inkling-build-archives/ /archives/
 WORKDIR /build-inputs
 RUN set -eu; \
     if [ "$INKLING_OFFLINE_BUILD" = 1 ]; then offline=--offline; else offline=; fi; \
     python3 inkling/scripts/build_wheelhouse.py --lock inkling/reproducibility/build-wheel-lock.txt --cache /archives/wheels $offline; \
-    python3 inkling/scripts/fetch_build_sources.py --destination /opt/inkling-sources --cache /archives/sources $offline
+    python3 inkling/scripts/fetch_build_sources.py --destination /opt/inkling-sources --cache /archives/sources $offline; \
+    sh inkling/scripts/build_system_headers.sh inkling/reproducibility/build-system-lock.txt /archives/system /opt/inkling-system "$INKLING_OFFLINE_BUILD"
 
 FROM ${INKLING_BASE_IMAGE} AS build
 ARG INKLING_BUILD_JOBS=8
 ENV TORCH_CUDA_ARCH_LIST=12.0 \
+    VLLM_INKLING_SM120_BUILD=1 \
     CUDA_HOME=/usr/local/cuda \
+    CPATH=/opt/inkling-system/usr/include \
     NVCC_THREADS=2 \
     UV_COMPILE_BYTECODE=0 \
     VLLM_VERSION_OVERRIDE=0.35.0+inkling.sm120 \
     CMAKE_ARGS="-DFETCHCONTENT_FULLY_DISCONNECTED=ON"
 COPY --from=artifacts /opt/inkling-sources /opt/inkling-sources
+COPY --from=artifacts /opt/inkling-system/usr/include /opt/inkling-system/usr/include
 COPY --from=artifacts /archives/wheels /archives/wheels
 RUN --network=none env -u UV_OVERRIDE uv --no-config pip install --system --no-deps --require-hashes --offline -r /archives/wheels/local-requirements.txt
 WORKDIR /src

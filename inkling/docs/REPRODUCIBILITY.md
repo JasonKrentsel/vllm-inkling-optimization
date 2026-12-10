@@ -32,13 +32,14 @@ The [artifact manifest](../reproducibility/artifact-manifest.json) links exact P
    ```sh
    python inkling/scripts/fetch_build_sources.py --cache inkling-build-archives/sources
    python inkling/scripts/build_wheelhouse.py --lock inkling/reproducibility/build-wheel-lock.txt --cache inkling-build-archives/wheels
+   sh inkling/scripts/build_system_headers.sh inkling/reproducibility/build-system-lock.txt inkling-build-archives/system /tmp/inkling-build-headers
    python inkling/scripts/model_artifacts.py fetch --root /path/to/model-archive --role all
    ```
 
    The serving image includes the Hub's resumable transfer client. On an archival host, `huggingface-hub==2.6.0` with `hf-xet==1.8.2` enables the same transport for large files. Offline verification needs only Python.
 
 3. Preserve the fork and release results with the artifacts. Keep the Git SHA and output image manifest for each verified build. Saving model data requires roughly 21 GB. Synthetic workload fixtures live with the benchmark scripts.
-4. Restore archived wheels and sources into the same Compose build-context directories and set `INKLING_OFFLINE_BUILD=1`. Restore the base manifest and layers to your registry. Set `INKLING_BASE_IMAGE` to its digest reference if using a different registry. A fully disconnected build also needs the base image in a registry reachable by the local builder. Retain the original manifest digest or verify the archived image before assigning a local transport tag.
+4. Restore archived wheels, sources, and development-header packages into the same Compose build-context directories and set `INKLING_OFFLINE_BUILD=1`. Restore the base manifest and layers to your registry. Set `INKLING_BASE_IMAGE` to its digest reference if using a different registry. A fully disconnected build also needs the base image in a registry reachable by the local builder. Retain the original manifest digest or verify the archived image before assigning a local transport tag.
 5. Mount the archived model directory as `INKLING_MODEL_STORAGE` and set `INKLING_OFFLINE=1` for local-only startup. The launcher verifies model bytes before starting the server. Direct path overrides are useful for experiments. Use verified manifest paths for reproducible deployments.
 
 The pins provide integrity. Long-term availability requires preserving the bytes. The registry, wheel index, and model host remain external inputs until the archive is made. The output wheel hash records a specific build and can be compared across rebuilds. GPU drivers are host inputs and may affect inference results. `runtime-packages.txt` inventories the base environment. The fork's runtime installs the source-built `0.35.0+inkling.sm120` wheel in place of the listed upstream package.
@@ -49,6 +50,9 @@ The `artifacts` stage passed on a separate GitHub checkout of
 It verified four archived wheels and assembled 14 archived sources. The
 [base archive check](../benchmarks/results/rtx6000-2026-12-09/base-oci-verification.json)
 verified the original base manifest and every referenced blob separately.
+The DeepGEMM build uses two hash-verified elfutils development packages from
+the Ubuntu snapshot. The build extracts their headers into a private include
+directory. The pinned runtime already supplies the matching shared libraries.
 
 ## Update upstream deliberately
 

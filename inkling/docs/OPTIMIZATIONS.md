@@ -32,6 +32,10 @@ fixed-output screen, draft-depth comparisons, and validation scope.
   record the backend selected for each component, including native SM12x
   FP4 kernels, CUTLASS, and FlashAttention. Older-architecture portable PTX
   can coexist with SM120-specific kernels in the same build.
+- The SM120-only wheel omits the Hopper FlashAttention 3 extension. Its
+  CMake target had 194 object files and no SM120 runtime path. FlashAttention
+  2 and 4 remain available, and the regular vLLM build keeps its existing
+  extension selection.
 - The official checkpoint is the reference for drafter and KV comparisons.
   The measurements use its original weights. GGUF and MLX conversions from
   other runtimes use different loaders and execution paths, so they do not

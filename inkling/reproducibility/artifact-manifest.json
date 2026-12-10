@@ -25,6 +25,7 @@
     "bundled_python_packages": "runtime-packages.txt",
     "bundled_os_packages": "os-packages.txt",
     "additional_build_wheels": "build-wheel-lock.txt",
+    "additional_system_headers": "build-system-lock.txt",
     "cuda_source_archives": "build-source-manifest.json",
     "model_configuration_and_weights": "model-manifest.json"
   }

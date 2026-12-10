@@ -198,6 +198,25 @@ TTFT while aggregate output throughput stayed flat. The 16-arrival test
 establishes overlap for 11 populated contexts. The deployment's 32-sequence
 scheduling limit is only an upper bound on actively decoding long sessions.
 
+### Full-window concurrent arrivals
+
+These uncached cases reserved 256 output tokens per request. Each shape ran
+once. All requests completed with zero scheduler preemptions.
+
+| Total tokens per request | Concurrent arrivals | Peak decode overlap | p95 TTFT | Workload wall time |
+| ---: | ---: | ---: | ---: | ---: |
+| 262,144 | 1 | 1 | 28.78 s | 29.47 s |
+| 262,144 | 2 | 2 | 54.23 s | 54.91 s |
+| 262,144 | 3 | 2 | 83.37 s | 84.74 s |
+| 524,288 | 1 | 1 | 87.30 s | 88.22 s |
+| 524,288 | 2 | 1 | 175.19 s | 176.15 s |
+| 524,288 | 3 | 1 | 263.10 s | 264.90 s |
+
+The two 262K streams overlapped for about 0.16 s. Scheduler-running counts
+also include requests with partially populated KV. The 512K bursts decoded
+one request at a time. Longer decode overlap and short-request latency need
+the separate mixed and scheduling tests.
+
 ## External reference
 
 The [Hugging Face hillclimb](https://huggingface.co/blog/inkling-2-mini-inference-hillclimb)

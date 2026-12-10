@@ -4,9 +4,10 @@ The `inkling-rtx6000` branch is a development candidate. Verify status in the
 [benchmark report](BENCHMARKS.md) before selecting a production profile.
 
 Use a Linux AMD64 host, Docker Engine with the Compose v2 plugin and BuildKit,
-and the NVIDIA Container Toolkit configured for Docker. Use an NVIDIA driver
-with native CUDA 13.2 support. The RunPod test host uses driver `595.112.07`.
-NVIDIA ships `595.58.03` with CUDA 13.2 Update 1. [CUDA release notes](https://docs.nvidia.com/cuda/pdf/CUDA_Toolkit_Release_Notes.pdf) · [Docker Compose GPU setup](https://docs.docker.com/compose/how-tos/gpu-support/)
+and the NVIDIA Container Toolkit configured for Docker. NVIDIA gives
+`595.58.03` as the Linux driver baseline for CUDA 13.2 Update 1. The RunPod
+test host used `595.112.07`. The Docker checks used Engine `29.9.3`, Compose
+`5.7.1`, and BuildKit `0.34.2`. [CUDA release notes](https://docs.nvidia.com/cuda/pdf/CUDA_Toolkit_Release_Notes.pdf) · [Docker Compose GPU setup](https://docs.docker.com/compose/how-tos/gpu-support/) · [NVIDIA Container Toolkit installation](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html)
 The build needs enough disk for the base image, engine compilation, checkpoints,
 and caches, and several CPU cores. Reduce `INKLING_BUILD_JOBS` on memory-limited hosts.
 See [RunPod image verification](RUNPOD.md) for testing a Docker-built image in

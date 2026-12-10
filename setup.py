@@ -1572,10 +1572,15 @@ if _is_hip():
 
 if _is_cuda():
     ext_modules.append(CMakeExtension(name="vllm.vllm_flash_attn._vllm_fa2_C"))
-    if USE_PRECOMPILED_EXTENSIONS or (
-        CUDA_HOME and get_nvcc_cuda_version() >= Version("12.3")
+    inkling_sm120 = (
+        os.getenv("VLLM_INKLING_SM120_BUILD") == "1"
+        and os.getenv("TORCH_CUDA_ARCH_LIST") == "12.0"
+    )
+    if not inkling_sm120 and (
+        USE_PRECOMPILED_EXTENSIONS
+        or (CUDA_HOME and get_nvcc_cuda_version() >= Version("12.3"))
     ):
-        # FA3 requires CUDA 12.3 or later
+        # FA3 requires CUDA 12.3 or later and runs on Hopper, not SM120.
         ext_modules.append(CMakeExtension(name="vllm.vllm_flash_attn._vllm_fa3_C"))
     # FA4 CuteDSL - Python-only component for FA4's cute DSL support
     # Optional since this doesn't produce a .so file, just copies Python files
