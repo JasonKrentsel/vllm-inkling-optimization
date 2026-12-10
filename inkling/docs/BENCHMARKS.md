@@ -194,9 +194,25 @@ request used a separately primed prefix. The hit counts are per request.
 ### Open-ended chat screen
 
 The initial open-ended chat screen permitted natural stops and set a
-768-token ceiling. All 150 measured requests reached that ceiling. The
-bounded chat workload uses concise tasks, low reasoning effort, and a
-1,536-token ceiling to measure naturally terminating traffic separately.
+768-token ceiling. All 300 measured requests reached that ceiling. The
+control and DSpark servers both used the 512K ceiling, 0.90 utilization,
+32 scheduled sequences, and an 8,192-token prefill budget. The control
+assigned 65.19 GiB to KV, reported as 1,077,337 logical tokens at this
+ceiling.
+
+| Approximate input | Arrivals | Control decode tok/s | DSpark decode tok/s | DSpark acceptance |
+| ---: | ---: | ---: | ---: | ---: |
+| 1,024 | 1 | 153.98 | 179.54 | 16.2% |
+| 1,024 | 8 | 634.78 | 751.77 | 20.1% |
+| 1,024 | 16 | 955.85 | 1,198.84 | 19.9% |
+| 4,096 | 1 | 155.01 | 217.66 | 23.0% |
+| 4,096 | 8 | 582.87 | 555.76 | 19.8% |
+| 4,096 | 16 | 831.84 | 1,058.00 | 21.3% |
+
+At 4K and eight arrivals, DSpark decreased throughput by 4.7% and median
+p95 TTFT was 3.59 s compared with 1.00 s in the control. The bounded chat
+workload uses concise tasks, low reasoning effort, and a 1,536-token ceiling
+to measure naturally terminating traffic separately.
 
 ### Overlap with 16K to 64K agent sessions
 
