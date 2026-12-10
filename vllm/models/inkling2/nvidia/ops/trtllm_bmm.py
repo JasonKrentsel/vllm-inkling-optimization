@@ -233,7 +233,9 @@ def expert_plan(
     rows = tokens * topk
     max_ctas = min(num_experts, rows) + (rows - min(num_experts, rows)) // tile
     if not use_sm100_kernels():
-        # No TRT-LLM-gen kernels (Hopper): only `route`'s layout.
+        # Bucket the upper bound to share Triton kernels across prompt lengths.
+        if max_ctas:
+            max_ctas = 1 << (max_ctas - 1).bit_length()
         return ExpertPlan(tile, max_ctas, (0, 0))
     names = configs(nvfp4, tile)
     table = (
