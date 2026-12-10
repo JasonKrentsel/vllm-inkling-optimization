@@ -217,6 +217,28 @@ also include requests with partially populated KV. The 512K bursts decoded
 one request at a time. Longer decode overlap and short-request latency need
 the separate mixed and scheduling tests.
 
+### Mixed-context and burst workloads
+
+All 62 requests in the six uncached workloads completed with no scheduler
+preemptions. Each workload ran once with 256 output tokens per request. ITL
+is estimated from streamed chunks, which can carry multiple tokens.
+
+| Workload | Completed | Peak decode overlap | p95 TTFT | p95 estimated ITL |
+| --- | ---: | ---: | ---: | ---: |
+| 256K + eight 4K requests | 9/9 | 8 | 31.45 s | 295 ms |
+| Two 128K + four 32K requests | 6/6 | 5 | 27.15 s | 178 ms |
+| 512K + four 4K requests | 5/5 | 4 | 89.98 s | 234 ms |
+| Eight mixed-length sessions | 8/8 | 8 | 14.71 s | 88 ms |
+| Sixteen mixed-length sessions | 16/16 | 10 | 27.49 s | 131 ms |
+| Short bursts during long decode | 18/18 | 18 | 13.07 s | 43 ms |
+
+The 256K request overlapped seven short requests. In the 512K case, the
+four short requests finished before the long request emitted its first
+token. Short-request p95 TTFT was 1.11 s, and p95 completion was 46.11 s.
+Both short bursts submitted during long decode had short-request p95 TTFT
+above eight seconds. Prompt arrival order can vary for requests submitted
+together. The overlap measures what happened during each run.
+
 ## External reference
 
 The [Hugging Face hillclimb](https://huggingface.co/blog/inkling-2-mini-inference-hillclimb)
