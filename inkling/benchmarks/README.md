@@ -18,6 +18,22 @@ open-ended chat prompts. Requested input lengths are approximate. Response
 usage records the actual token counts. Report chat and fixed-length results
 separately because generation length and acceptance can differ.
 
+Use `agent_workloads.py` for multi-turn coding, document retrieval, image
+understanding, and short requests in the same workload. This example runs
+the 64K mixed traffic benchmark with three coding agents and two waves of
+short requests. The client counts include requests waiting for a scheduler slot.
+
+```sh
+python inkling/benchmarks/agent_workloads.py --label balanced \
+  --run-id balanced-heavy-mix --output results/balanced-heavy-mix.jsonl \
+  --workloads mixed --document-context 65536 --mixed-clients 8 12 16 \
+  --burst-delays 0.10 0.25
+
+python inkling/benchmarks/summarize_agent_workloads.py results/balanced-heavy-mix.jsonl
+```
+
+[Benchmark report and raw data](results/rtx6000-2026-12-10-hillclimb/REPORT.md)
+
 When describing a 262,144-token request, reserve generation headroom with `--length-includes-output`. A run with `--prompt-lengths 262144 --output-tokens 512 --length-includes-output` sends 261,632 input tokens. The `--mixed` option selects representative arrival patterns. Use different `--run-id` values for uncached and cached runs. `--cache cached` primes each isolated prefix. Large priming sets can evict earlier prefixes. Confirm cache-hit deltas before treating a case as fully cached.
 
 ```sh

@@ -40,15 +40,20 @@ docker compose --env-file inkling/configs/dflash2.env up -d
 The balanced profile uses BF16 KV, DFlash2 with seven draft positions and
 probabilistic sampling, and a total context ceiling of 262,144 tokens.
 It gives the target the default FlashAttention backend and uses Triton
-attention for the draft. The scheduler allows up to 16 sequences with
-8,192 batched prefill tokens and 0.85 GPU-memory utilization.
+attention for the draft. The scheduler allows up to eight sequences with
+8,192 batched prefill tokens and 0.95 GPU-memory utilization. The explicit
+DFlash2 profile uses the same settings. These defaults were benchmarked on
+the target GPU with the source-built native wheel.
+[DFlash2 hillclimb report](../benchmarks/results/rtx6000-2026-12-10-hillclimb/REPORT.md)
+
 Generation counts toward that ceiling. Compose keeps models, the Hugging Face
 cache, and compilation artifacts in named volumes. DFlash2 downloads its
 separately pinned draft on first use. See [.env.example](../../.env.example) for
-operator overrides. Use `INKLING_SPEC_METHOD=none` for a no-speculation control.
+operator overrides. Update any previously copied `INKLING_MAX_SEQS` or
+`INKLING_GPU_UTILIZATION` values in your local `.env` to adopt the new defaults.
+Use `INKLING_SPEC_METHOD=none` for a no-speculation control.
 The low-latency profile limits DFlash2 to four scheduled sequences and
-4,096 batched tokens for small workloads. At one stream its measured speed
-was close to the balanced profile.
+4,096 batched tokens at 0.85 GPU-memory utilization for small workloads.
 
 The high-throughput profile schedules up to 64 requests, uses BF16 KV at
 0.95 GPU-memory utilization, and disables speculation. It led the dedicated

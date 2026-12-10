@@ -1,0 +1,44 @@
+{
+  "label": "control-a",
+  "gpu": {
+    "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+    "memory.total": "97887 MiB",
+    "power.limit": "600.00 W",
+    "driver_version": "595.112.07",
+    "clocks.max.graphics": "2430 MHz",
+    "clocks.max.memory": "12481 MHz",
+    "pcie.link.gen.max": "5",
+    "pcie.link.width.max": "16"
+  },
+  "base_image": "docker.io/vllm/vllm-openai:v0.35.0@sha256:2bc6605febd23ee04e059289f098f85346c403fb43c674df16279ed1aeb7d9ff",
+  "wheel_sha256": "50dd1da48bb423b1a40b60689f70c011d27fd064e043fb765da81f2e885bbfa7",
+  "engine_source": "3bf5187b7b85058894136066ced898af6601d0e2",
+  "max_context": 262144,
+  "max_active_sequences": 8,
+  "gpu_memory_utilization": 0.95,
+  "kv_cache_dtype": "bfloat16",
+  "drafter": "dflash2",
+  "draft_depth": 7,
+  "draft_sampling": "probabilistic",
+  "draft_attention": "TRITON_ATTN",
+  "max_batched_tokens": 8192,
+  "models": [
+    {
+      "role": "target",
+      "revision": "7a67ae2314b44ef05c87fd1d4d311c58aaeb18f6",
+      "repository": "thinkingmachines/Inkling-2-Mini"
+    },
+    {
+      "role": "draft",
+      "revision": "4f9088ea66c21f2b99ed657d1941c306b03e84d2",
+      "repository": "incoai/Inkling-2-Mini-DFlash2"
+    }
+  ],
+  "startup_observations": [
+    "(EngineCore pid=1133) INFO 12-10 08:35:40 [model_runner.py:461] Model loading took 19.53 GiB memory and 2.336259 seconds",
+    "(EngineCore pid=1133) INFO 12-10 08:36:03 [gpu_worker.py:866] Available KV cache memory: 68.54 GiB",
+    "(EngineCore pid=1133) INFO 12-10 08:37:36 [model_runner.py:1247] Graph capturing finished in 34 secs, took 0.38 GiB",
+    "(EngineCore pid=1133) INFO 12-10 08:37:37 [kv_cache_utils.py:1218] GPU KV cache size: 757,150 tokens, Maximum concurrency for 262,144 tokens per request: 2.89x",
+    "(EngineCore pid=1133) INFO 12-10 08:37:37 [extensible_kv_cache.py:546] Extended KV cache to 33848 blocks (66.11 GiB)."
+  ]
+}

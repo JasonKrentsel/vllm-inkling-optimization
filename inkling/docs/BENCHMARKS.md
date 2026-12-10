@@ -1,5 +1,10 @@
 # Inkling 2 Mini on RTX PRO 6000
 
+The [DFlash2 hillclimb report](../benchmarks/results/rtx6000-2026-12-10-hillclimb/REPORT.md)
+records the eight-sequence, 0.95-utilization defaults and their sampled
+coding, document retrieval, mixed-traffic, and vision results. The earlier
+engine and profile comparisons follow below.
+
 ## Run identity
 
 - One NVIDIA RTX PRO 6000 Blackwell Server Edition in RunPod US-NE-1. The

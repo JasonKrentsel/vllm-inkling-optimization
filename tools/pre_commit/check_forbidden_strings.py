@@ -115,7 +115,8 @@ CHECK_STRINGS = {
         ),
         tip="Replace 'import re' with 'import regex as re' or 'import regex'.",
         allowed_pattern=re.compile(r"^\s*import\s+regex(\s*|\s+as\s+re\s*)$"),
-        allowed_files={"setup.py"},
+        # The endpoint benchmark runs with the standard library on client hosts.
+        allowed_files={"setup.py", "inkling/benchmarks/agent_workloads.py"},
     ),
     "triton": ForbiddenString(
         pattern=r"^(from|import)\s+triton(\s|\.|$)",
