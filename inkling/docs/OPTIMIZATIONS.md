@@ -24,6 +24,8 @@ In the matched release-runtime comparison, those changes raised acceptance
 on the image fixture from zero to 26.5% and preserved the baseline completion
 and reasoning fields. See the [benchmark report](BENCHMARKS.md) for the
 fixed-output screen, draft-depth comparisons, and validation scope.
+The generic DFlash2 model and speculator on the December 9 upstream
+`main` snapshot still lacked these Inkling-specific changes. [Reviewed upstream commit](https://github.com/vllm-project/vllm/commit/6886c6a90947e96cc31fcfd68ad7c9e03e534612)
 
 ## Blackwell and quantization
 

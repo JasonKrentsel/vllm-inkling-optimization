@@ -261,6 +261,33 @@ Both short bursts submitted during long decode had short-request p95 TTFT
 above eight seconds. Prompt arrival order can vary for requests submitted
 together. The overlap measures what happened during each run.
 
+## Optional FP8 target KV
+
+The FP8 screen kept the official target weights and the DSpark draft's BF16
+KV cache. It used `fp8_e4m3` for target KV, 0.90 GPU-memory utilization,
+32 scheduled sequences, and 8,192 batched tokens. The engine assigned the
+same 63.89 GiB budget and reported 1,351,427 logical tokens, a 47.3% increase
+over the BF16 startup estimate. Its 524,288-token capacity ratio was 2.58×.
+
+| Input tokens | Arrivals | Median decode tok/s | Wall output tok/s | Median p95 TTFT | Peak decode overlap |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 4,096 | 1 | 560.04 | 461.01 | 198 ms | 1 |
+| 4,096 | 8 | 1,332.82 | 1,213.63 | 1.44 s | 8 |
+| 32,768 | 1 | 521.67 | 193.48 | 1.67 s | 1 |
+| 32,768 | 8 | 292.49 | 258.41 | 13.39 s | 8 |
+| 131,072 | 1 | 309.93 | 43.31 | 10.17 s | 1 |
+| 131,072 | 8 | 53.75 | 47.31 | 84.45 s | 6 |
+
+All 81 FP8 screen requests completed with zero preemptions. The exact
+32,768-input, eight-arrival BF16 shape measured 284.89 decode tok/s and
+12.83 s median p95 TTFT. The FP8 benefit at that shape was small. The
+131,072-input FP8 shape had substantial prefill and queue latency.
+
+Both precisions decoded the uncached 512K pair one stream at a time, with
+zero preemptions. Workload wall time was 199.22 s with FP8 and 176.15 s with
+BF16. A single FP8 512K request took 99.82 s end to end. These results
+qualify the engine's capacity ratio with observed cold-request behavior.
+
 ## Source-built wheel inventory
 
 The RunPod source build emitted `vllm 0.35.0+inkling.sm120` with wheel SHA-256

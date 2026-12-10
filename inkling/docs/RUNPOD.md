@@ -37,3 +37,7 @@ The pod's confinement allows image entrypoint, inference, and GPU tests with
 uDocker. Docker Compose startup, Docker networking, restart policy, and
 volume orchestration require a Docker host. Performance comparisons in the
 benchmark report use the native RunPod runtime.
+
+The same single-device Compose reservation passed a CUDA image probe on the
+independent Docker host. That host has an RTX 4090, so the inference tests
+use the RTX PRO 6000 in RunPod.
